@@ -145,6 +145,25 @@ A sleeping, powered-off or offline host sends nothing, so it alerts on those
 too. Verify that it alerts with the host offline. The endpoint itself sends no
 alerts; keep the trading API on its existing private bind address.
 
+### Daily report check on GitHub (in place since 2026-11-25)
+
+`.github/workflows/heartbeat.yml` is a coarser outside check that needs nothing
+on the trading host. The bot pushes `backend/reports/latest.json` to this
+repository every weekday, holidays included, from 08:00 ET. Monday to Friday at
+15:15 UTC (10:15 ET in winter, 11:15 in summer) GitHub runs
+`.github/scripts/report_heartbeat.py`, and the run fails if the published report
+was not generated that day, Eastern time. GitHub then emails a "Run failed"
+notice to whoever last edited the schedule, if email is on for Actions at
+github.com/settings/notifications. It catches a Mac that is asleep, out of
+battery or offline at report time (as on 2026-11-23 to 11-25), and a report
+push that failed; it does not see a trading loop that stops after 08:00, which
+is what the push heartbeat above is for. To check that the email arrives, run
+the workflow by hand with **test_alert** ticked (Actions → Bot heartbeat → Run
+workflow, or `gh workflow run heartbeat.yml -f test_alert=true`): it fails on
+purpose. GitHub may start a scheduled run some minutes late, and disables
+scheduled workflows after 60 days without a commit (the daily reports prevent
+that while the bot runs).
+
 ## Options quotes for live condor entries
 
 When live condor entry is enabled, the planner explicitly requests `feed=opra`

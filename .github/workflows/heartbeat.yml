@@ -1,0 +1,41 @@
+name: Bot heartbeat
+
+# An outside check that the trading bot is alive. The bot pushes its daily report
+# to this repository every weekday, holidays included, from 08:00 ET. Nothing on
+# the Mac can report the Mac itself being asleep, out of battery or offline, so
+# GitHub checks instead. A failed run means today's report has not arrived;
+# GitHub emails the person who last edited the schedule below, if Actions email
+# notifications are on (github.com/settings/notifications).
+
+on:
+  schedule:
+    # 15:15 UTC = 10:15 ET in winter, 11:15 ET in summer, Monday to Friday.
+    # GitHub may start a scheduled run some minutes late.
+    - cron: '15 15 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: Fail on purpose, to check that the alert email arrives
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  daily-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Today's daily report reached GitHub
+        env:
+          TEST_ALERT: ${{ inputs.test_alert }}
+        run: |
+          if [ "$TEST_ALERT" = "true" ]; then
+            echo "::warning::Test run: checked against tomorrow's date, so it fails on purpose."
+            now="$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%S+00:00)"
+            python3 .github/scripts/report_heartbeat.py backend/reports/latest.json --now "$now"
+          else
+            python3 .github/scripts/report_heartbeat.py backend/reports/latest.json
+          fi
