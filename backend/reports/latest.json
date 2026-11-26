@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-25T14:51:55.882303+00:00",
+  "generated": "2026-11-26T13:02:01.468627+00:00",
   "account": {
     "equity": 50712.34,
     "cash": 50712.34,
@@ -11,7 +11,7 @@
     "total_pnl": 712.3399999999965,
     "total_pnl_pct": 1.4246799999999928,
     "open_positions": 0,
-    "days_running": 77,
+    "days_running": 78,
     "error": null
   },
   "metrics": {
@@ -361,14 +361,18 @@
     {
       "date": "2026-11-25",
       "equity": 50712.34
+    },
+    {
+      "date": "2026-11-26",
+      "equity": 50712.34
     }
   ],
   "iv_rv": {
-    "resolved": 61,
-    "wins": 28,
-    "win_rate": 45.9,
-    "avg_edge_pct": -1.53,
-    "open": 2
+    "resolved": 62,
+    "wins": 29,
+    "win_rate": 46.8,
+    "avg_edge_pct": -1.48,
+    "open": 1
   },
   "iv_condors": {
     "closed": 14,
@@ -820,10 +824,10 @@
     }
   },
   "iv_quote_coverage": {
-    "events": 282,
-    "structures_attempted": 1410,
-    "structures_priced": 1047,
-    "priced_pct": 74.3,
+    "events": 288,
+    "structures_attempted": 1440,
+    "structures_priced": 1077,
+    "priced_pct": 74.8,
     "dropped_variants": {
       "condor_0.7sd": 84,
       "condor_1.0sd": 102,
@@ -3227,11 +3231,11 @@
   ],
   "excluding_market_events": {
     "iv_rv": {
-      "resolved": 51,
-      "wins": 25,
-      "win_rate": 49.0,
-      "avg_edge_pct": -1.35,
-      "open": 2
+      "resolved": 52,
+      "wins": 26,
+      "win_rate": 50.0,
+      "avg_edge_pct": -1.29,
+      "open": 1
     },
     "iv_condors": {
       "closed": 12,
@@ -3345,8 +3349,8 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-11-25T14:42:14.896319",
-    "age_minutes": 9.7,
+    "last_seen": "2026-11-26T12:42:40.468009",
+    "age_minutes": 19.4,
     "stale": false,
     "threshold_minutes": 180,
     "note": "hourly loop is current"
