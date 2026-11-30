@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T13:02:04.686105+00:00",
+  "generated": "2026-11-30T13:03:04.368582+00:00",
   "account": {
     "equity": 50712.34,
     "cash": 50712.34,
@@ -11,7 +11,7 @@
     "total_pnl": 712.3399999999965,
     "total_pnl_pct": 1.4246799999999928,
     "open_positions": 0,
-    "days_running": 79,
+    "days_running": 82,
     "error": null
   },
   "metrics": {
@@ -369,14 +369,26 @@
     {
       "date": "2026-11-27",
       "equity": 50712.34
+    },
+    {
+      "date": "2026-11-28",
+      "equity": 50712.34
+    },
+    {
+      "date": "2026-11-29",
+      "equity": 50712.34
+    },
+    {
+      "date": "2026-11-30",
+      "equity": 50712.34
     }
   ],
   "iv_rv": {
-    "resolved": 62,
-    "wins": 29,
-    "win_rate": 46.8,
-    "avg_edge_pct": -1.48,
-    "open": 4
+    "resolved": 63,
+    "wins": 30,
+    "win_rate": 47.6,
+    "avg_edge_pct": -1.41,
+    "open": 3
   },
   "iv_condors": {
     "closed": 14,
@@ -541,64 +553,64 @@
       "events_needed": 22
     },
     "ungated": {
-      "n_events": 198,
-      "n_wins": 107,
-      "win_rate": 54.0,
-      "total_pnl": -24169.6,
-      "expectancy": -122.07,
+      "n_events": 207,
+      "n_wins": 111,
+      "win_rate": 53.6,
+      "total_pnl": -25549.4,
+      "expectancy": -123.43,
       "profit_factor": 0.32,
-      "avg_win": 105.23,
-      "avg_loss": -389.33,
+      "avg_win": 106.39,
+      "avg_loss": -389.15,
       "largest_single_loss": -3322.2,
-      "max_drawdown": 26340.4,
+      "max_drawdown": 27584.4,
       "sharpe": -0.25,
       "sortino": -0.25,
-      "tail_ratio": 53.09,
-      "tail_events": 10,
-      "tail_pct_effective": 5.1,
+      "tail_ratio": 50.5,
+      "tail_events": 11,
+      "tail_pct_effective": 5.3,
       "pct_events_exceeding_implied": null,
       "sufficient_sample": true,
       "events_needed": 0
     },
     "failed_gates": {
-      "n_events": 117,
-      "n_wins": 59,
-      "win_rate": 50.4,
-      "total_pnl": -21058.4,
-      "expectancy": -179.99,
+      "n_events": 126,
+      "n_wins": 63,
+      "win_rate": 50.0,
+      "total_pnl": -22438.2,
+      "expectancy": -178.08,
       "profit_factor": 0.26,
-      "avg_win": 124.73,
-      "avg_loss": -489.96,
+      "avg_win": 125.53,
+      "avg_loss": -481.69,
       "largest_single_loss": -3322.2,
-      "max_drawdown": 23427.6,
-      "sharpe": -0.29,
-      "sortino": -0.29,
-      "tail_ratio": 40.28,
-      "tail_events": 6,
-      "tail_pct_effective": 5.1,
+      "max_drawdown": 24671.6,
+      "sharpe": -0.3,
+      "sortino": -0.3,
+      "tail_ratio": 37.72,
+      "tail_events": 7,
+      "tail_pct_effective": 5.6,
       "pct_events_exceeding_implied": null,
       "sufficient_sample": true,
       "events_needed": 0
     },
     "consider": {
-      "n_events": 62,
-      "n_wins": 36,
-      "win_rate": 58.1,
-      "total_pnl": -8235.4,
-      "expectancy": -132.83,
-      "profit_factor": 0.3,
-      "avg_win": 98.69,
+      "n_events": 64,
+      "n_wins": 38,
+      "win_rate": 59.4,
+      "total_pnl": -7783.8,
+      "expectancy": -121.62,
+      "profit_factor": 0.34,
+      "avg_win": 105.38,
       "avg_loss": -453.39,
       "largest_single_loss": -2813.2,
       "max_drawdown": 8393.0,
-      "sharpe": -0.28,
-      "sortino": -0.28,
-      "tail_ratio": 42.7,
+      "sharpe": -0.26,
+      "sortino": -0.26,
+      "tail_ratio": 56.37,
       "tail_events": 4,
-      "tail_pct_effective": 6.5,
+      "tail_pct_effective": 6.2,
       "pct_events_exceeding_implied": null,
       "sufficient_sample": false,
-      "events_needed": 38
+      "events_needed": 36
     },
     "unknown_gates": {
       "n_events": 3,
@@ -644,64 +656,64 @@
         "events_needed": 74
       },
       "ungated": {
-        "n_events": 66,
-        "n_wins": 45,
-        "win_rate": 68.2,
-        "total_pnl": -4378.2,
-        "expectancy": -66.34,
-        "profit_factor": 0.57,
-        "avg_win": 128.87,
+        "n_events": 67,
+        "n_wins": 46,
+        "win_rate": 68.7,
+        "total_pnl": -3953.4,
+        "expectancy": -59.01,
+        "profit_factor": 0.61,
+        "avg_win": 135.3,
         "avg_loss": -484.63,
         "largest_single_loss": -2308.2,
         "max_drawdown": 7211.2,
-        "sharpe": -0.15,
-        "sortino": -0.16,
-        "tail_ratio": -67.28,
+        "sharpe": -0.13,
+        "sortino": -0.14,
+        "tail_ratio": -51.63,
         "tail_events": 4,
-        "tail_pct_effective": 6.1,
+        "tail_pct_effective": 6.0,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": false,
-        "events_needed": 34
+        "events_needed": 33
       },
       "failed_gates": {
-        "n_events": 39,
-        "n_wins": 23,
-        "win_rate": 59.0,
-        "total_pnl": -5607.8,
-        "expectancy": -143.79,
-        "profit_factor": 0.36,
-        "avg_win": 134.93,
+        "n_events": 40,
+        "n_wins": 24,
+        "win_rate": 60.0,
+        "total_pnl": -5183.0,
+        "expectancy": -129.57,
+        "profit_factor": 0.41,
+        "avg_win": 147.01,
         "avg_loss": -544.45,
         "largest_single_loss": -2308.2,
         "max_drawdown": 7349.2,
-        "sharpe": -0.27,
-        "sortino": -0.27,
-        "tail_ratio": 54.64,
+        "sharpe": -0.24,
+        "sortino": -0.25,
+        "tail_ratio": 80.11,
         "tail_events": 2,
-        "tail_pct_effective": 5.1,
+        "tail_pct_effective": 5.0,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": false,
-        "events_needed": 61
+        "events_needed": 60
       },
       "consider": {
-        "n_events": 25,
-        "n_wins": 14,
-        "win_rate": 56.0,
-        "total_pnl": -2093.0,
-        "expectancy": -83.72,
-        "profit_factor": 0.46,
-        "avg_win": 129.44,
+        "n_events": 26,
+        "n_wins": 15,
+        "win_rate": 57.7,
+        "total_pnl": -1668.2,
+        "expectancy": -64.16,
+        "profit_factor": 0.57,
+        "avg_win": 149.13,
         "avg_loss": -355.02,
         "largest_single_loss": -744.2,
         "max_drawdown": 3082.2,
-        "sharpe": -0.29,
-        "sortino": -0.31,
-        "tail_ratio": 18.79,
+        "sharpe": -0.21,
+        "sortino": -0.24,
+        "tail_ratio": 42.13,
         "tail_events": 2,
-        "tail_pct_effective": 8.0,
+        "tail_pct_effective": 7.7,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": false,
-        "events_needed": 75
+        "events_needed": 74
       },
       "unknown_gates": {
         "n_events": 1,
@@ -746,64 +758,64 @@
         "events_needed": 48
       },
       "ungated": {
-        "n_events": 132,
-        "n_wins": 62,
-        "win_rate": 47.0,
-        "total_pnl": -19791.4,
-        "expectancy": -149.93,
-        "profit_factor": 0.22,
-        "avg_win": 88.07,
-        "avg_loss": -360.74,
+        "n_events": 140,
+        "n_wins": 65,
+        "win_rate": 46.4,
+        "total_pnl": -21596.0,
+        "expectancy": -154.26,
+        "profit_factor": 0.21,
+        "avg_win": 85.92,
+        "avg_loss": -362.41,
         "largest_single_loss": -3322.2,
-        "max_drawdown": 21261.4,
-        "sharpe": -0.29,
-        "sortino": -0.29,
-        "tail_ratio": 33.1,
+        "max_drawdown": 22930.2,
+        "sharpe": -0.3,
+        "sortino": -0.3,
+        "tail_ratio": 29.18,
         "tail_events": 7,
-        "tail_pct_effective": 5.3,
+        "tail_pct_effective": 5.0,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": true,
         "events_needed": 0
       },
       "failed_gates": {
-        "n_events": 78,
-        "n_wins": 36,
-        "win_rate": 46.2,
-        "total_pnl": -15450.6,
-        "expectancy": -198.08,
-        "profit_factor": 0.22,
-        "avg_win": 118.22,
-        "avg_loss": -469.2,
+        "n_events": 86,
+        "n_wins": 39,
+        "win_rate": 45.3,
+        "total_pnl": -17255.2,
+        "expectancy": -200.64,
+        "profit_factor": 0.2,
+        "avg_win": 112.31,
+        "avg_loss": -460.33,
         "largest_single_loss": -3322.2,
-        "max_drawdown": 17582.4,
-        "sharpe": -0.31,
-        "sortino": -0.3,
-        "tail_ratio": 36.37,
-        "tail_events": 4,
-        "tail_pct_effective": 5.1,
+        "max_drawdown": 19251.2,
+        "sharpe": -0.32,
+        "sortino": -0.32,
+        "tail_ratio": 30.57,
+        "tail_events": 5,
+        "tail_pct_effective": 5.8,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": false,
-        "events_needed": 22
+        "events_needed": 14
       },
       "consider": {
-        "n_events": 37,
-        "n_wins": 22,
-        "win_rate": 59.5,
-        "total_pnl": -6142.4,
-        "expectancy": -166.01,
+        "n_events": 38,
+        "n_wins": 23,
+        "win_rate": 60.5,
+        "total_pnl": -6115.6,
+        "expectancy": -160.94,
         "profit_factor": 0.22,
-        "avg_win": 79.12,
+        "avg_win": 76.84,
         "avg_loss": -525.53,
         "largest_single_loss": -2813.2,
         "max_drawdown": 6902.0,
         "sharpe": -0.29,
-        "sortino": -0.29,
-        "tail_ratio": 42.32,
+        "sortino": -0.28,
+        "tail_ratio": 44.19,
         "tail_events": 2,
-        "tail_pct_effective": 5.4,
+        "tail_pct_effective": 5.3,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": false,
-        "events_needed": 63
+        "events_needed": 62
       },
       "unknown_gates": {
         "n_events": 2,
@@ -828,14 +840,14 @@
     }
   },
   "iv_quote_coverage": {
-    "events": 288,
-    "structures_attempted": 1440,
-    "structures_priced": 1077,
-    "priced_pct": 74.8,
+    "events": 294,
+    "structures_attempted": 1470,
+    "structures_priced": 1096,
+    "priced_pct": 74.6,
     "dropped_variants": {
-      "condor_0.7sd": 84,
-      "condor_1.0sd": 102,
-      "condor_1.3sd": 135,
+      "condor_0.7sd": 86,
+      "condor_1.0sd": 106,
+      "condor_1.3sd": 140,
       "fly": 29,
       "straddle": 13
     }
@@ -1392,12 +1404,12 @@
       ],
       "lead_cutoff_days": 2,
       "stale_capture": {
-        "n_events": 6,
-        "pct_exceeding_implied": 50.0,
+        "n_events": 8,
+        "pct_exceeding_implied": 37.5,
         "n_exceeding": 3,
-        "avg_implied_pct": 2.23,
-        "avg_realized_pct": 4.88,
-        "avg_edge_pct": -2.65,
+        "avg_implied_pct": 3.27,
+        "avg_realized_pct": 4.11,
+        "avg_edge_pct": -0.84,
         "events": [
           {
             "ticker": "CAT",
@@ -1445,6 +1457,15 @@
             "lead_days": 7
           },
           {
+            "ticker": "DE",
+            "earnings_date": "2026-11-25",
+            "implied_pct": 3.22,
+            "realized_pct": 2.09,
+            "edge_pct": 1.13,
+            "exceeded": false,
+            "lead_days": 7
+          },
+          {
             "ticker": "VZ",
             "earnings_date": "2026-10-26",
             "implied_pct": 2.69,
@@ -1452,6 +1473,15 @@
             "edge_pct": 2.4,
             "exceeded": false,
             "lead_days": 6
+          },
+          {
+            "ticker": "DELL",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 9.54,
+            "realized_pct": 1.46,
+            "edge_pct": 8.08,
+            "exceeded": false,
+            "lead_days": 7
           }
         ]
       }
@@ -2682,12 +2712,12 @@
       ],
       "lead_cutoff_days": 2,
       "stale_capture": {
-        "n_events": 58,
-        "pct_exceeding_implied": 58.6,
-        "n_exceeding": 34,
-        "avg_implied_pct": 4.76,
-        "avg_realized_pct": 6.88,
-        "avg_edge_pct": -2.12,
+        "n_events": 72,
+        "pct_exceeding_implied": 59.7,
+        "n_exceeding": 43,
+        "avg_implied_pct": 4.87,
+        "avg_realized_pct": 7.08,
+        "avg_edge_pct": -2.2,
         "events": [
           {
             "ticker": "BIDU",
@@ -2724,6 +2754,24 @@
             "edge_pct": -12.6,
             "exceeded": true,
             "lead_days": 7
+          },
+          {
+            "ticker": "DKS",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 4.72,
+            "realized_pct": 16.71,
+            "edge_pct": -11.99,
+            "exceeded": true,
+            "lead_days": 7
+          },
+          {
+            "ticker": "SYM",
+            "earnings_date": "2026-11-23",
+            "implied_pct": 6.68,
+            "realized_pct": 17.45,
+            "edge_pct": -10.77,
+            "exceeded": true,
+            "lead_days": 6
           },
           {
             "ticker": "FUTU",
@@ -2789,6 +2837,15 @@
             "lead_days": 7
           },
           {
+            "ticker": "HPQ",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 4.78,
+            "realized_pct": 12.18,
+            "edge_pct": -7.4,
+            "exceeded": true,
+            "lead_days": 7
+          },
+          {
             "ticker": "CLS",
             "earnings_date": "2026-10-26",
             "implied_pct": 6.18,
@@ -2821,6 +2878,15 @@
             "implied_pct": 1.63,
             "realized_pct": 6.99,
             "edge_pct": -5.36,
+            "exceeded": true,
+            "lead_days": 7
+          },
+          {
+            "ticker": "MDT",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 2.16,
+            "realized_pct": 7.38,
+            "edge_pct": -5.22,
             "exceeded": true,
             "lead_days": 7
           },
@@ -2879,6 +2945,15 @@
             "lead_days": 7
           },
           {
+            "ticker": "ADI",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 5.45,
+            "realized_pct": 9.57,
+            "edge_pct": -4.12,
+            "exceeded": true,
+            "lead_days": 7
+          },
+          {
             "ticker": "CSX",
             "earnings_date": "2026-10-21",
             "implied_pct": 1.56,
@@ -2915,6 +2990,15 @@
             "lead_days": 7
           },
           {
+            "ticker": "LI",
+            "earnings_date": "2026-11-25",
+            "implied_pct": 3.89,
+            "realized_pct": 7.44,
+            "edge_pct": -3.55,
+            "exceeded": true,
+            "lead_days": 7
+          },
+          {
             "ticker": "KMI",
             "earnings_date": "2026-10-21",
             "implied_pct": 1.55,
@@ -2931,6 +3015,15 @@
             "edge_pct": -3.14,
             "exceeded": true,
             "lead_days": 3
+          },
+          {
+            "ticker": "DLTR",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 4.06,
+            "realized_pct": 7.05,
+            "edge_pct": -2.99,
+            "exceeded": true,
+            "lead_days": 7
           },
           {
             "ticker": "LUV",
@@ -2956,6 +3049,15 @@
             "implied_pct": 2.81,
             "realized_pct": 4.85,
             "edge_pct": -2.04,
+            "exceeded": true,
+            "lead_days": 7
+          },
+          {
+            "ticker": "BURL",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 5.86,
+            "realized_pct": 7.44,
+            "edge_pct": -1.58,
             "exceeded": true,
             "lead_days": 7
           },
@@ -2994,6 +3096,15 @@
             "edge_pct": -0.82,
             "exceeded": true,
             "lead_days": 5
+          },
+          {
+            "ticker": "BBY",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 4.12,
+            "realized_pct": 4.65,
+            "edge_pct": -0.53,
+            "exceeded": true,
+            "lead_days": 7
           },
           {
             "ticker": "SNA",
@@ -3086,6 +3197,24 @@
             "lead_days": 7
           },
           {
+            "ticker": "HPE",
+            "earnings_date": "2026-11-23",
+            "implied_pct": 7.97,
+            "realized_pct": 6.15,
+            "edge_pct": 1.82,
+            "exceeded": false,
+            "lead_days": 6
+          },
+          {
+            "ticker": "ADSK",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 4.21,
+            "realized_pct": 2.33,
+            "edge_pct": 1.88,
+            "exceeded": false,
+            "lead_days": 7
+          },
+          {
             "ticker": "BEKE",
             "earnings_date": "2026-11-16",
             "implied_pct": 3.69,
@@ -3100,6 +3229,33 @@
             "implied_pct": 3.71,
             "realized_pct": 1.39,
             "edge_pct": 2.32,
+            "exceeded": false,
+            "lead_days": 6
+          },
+          {
+            "ticker": "ZM",
+            "earnings_date": "2026-11-23",
+            "implied_pct": 5.57,
+            "realized_pct": 3.22,
+            "edge_pct": 2.35,
+            "exceeded": false,
+            "lead_days": 6
+          },
+          {
+            "ticker": "WDAY",
+            "earnings_date": "2026-11-24",
+            "implied_pct": 5.05,
+            "realized_pct": 1.81,
+            "edge_pct": 3.24,
+            "exceeded": false,
+            "lead_days": 7
+          },
+          {
+            "ticker": "SMTC",
+            "earnings_date": "2026-11-23",
+            "implied_pct": 10.57,
+            "realized_pct": 7.32,
+            "edge_pct": 3.25,
             "exceeded": false,
             "lead_days": 6
           },
@@ -3235,11 +3391,11 @@
   ],
   "excluding_market_events": {
     "iv_rv": {
-      "resolved": 52,
-      "wins": 26,
-      "win_rate": 50.0,
-      "avg_edge_pct": -1.29,
-      "open": 4
+      "resolved": 53,
+      "wins": 27,
+      "win_rate": 50.9,
+      "avg_edge_pct": -1.21,
+      "open": 3
     },
     "iv_condors": {
       "closed": 12,
@@ -3271,64 +3427,64 @@
         "events_needed": 29
       },
       "ungated": {
-        "n_events": 168,
-        "n_wins": 89,
-        "win_rate": 53.0,
-        "total_pnl": -22573.6,
-        "expectancy": -134.37,
+        "n_events": 177,
+        "n_wins": 93,
+        "win_rate": 52.5,
+        "total_pnl": -23953.4,
+        "expectancy": -135.33,
         "profit_factor": 0.25,
-        "avg_win": 83.35,
-        "avg_loss": -379.64,
+        "avg_win": 85.67,
+        "avg_loss": -380.01,
         "largest_single_loss": -3322.2,
-        "max_drawdown": 22717.2,
-        "sharpe": -0.28,
+        "max_drawdown": 23961.2,
+        "sharpe": -0.29,
         "sortino": -0.28,
-        "tail_ratio": 36.98,
+        "tail_ratio": 34.28,
         "tail_events": 9,
-        "tail_pct_effective": 5.4,
+        "tail_pct_effective": 5.1,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": true,
         "events_needed": 0
       },
       "failed_gates": {
-        "n_events": 95,
-        "n_wins": 46,
-        "win_rate": 48.4,
-        "total_pnl": -19520.0,
-        "expectancy": -205.47,
-        "profit_factor": 0.17,
-        "avg_win": 89.87,
-        "avg_loss": -482.73,
+        "n_events": 104,
+        "n_wins": 50,
+        "win_rate": 48.1,
+        "total_pnl": -20899.8,
+        "expectancy": -200.96,
+        "profit_factor": 0.18,
+        "avg_win": 93.66,
+        "avg_loss": -473.76,
         "largest_single_loss": -3322.2,
-        "max_drawdown": 19815.0,
+        "max_drawdown": 21059.0,
         "sharpe": -0.35,
         "sortino": -0.33,
-        "tail_ratio": 27.85,
-        "tail_events": 5,
-        "tail_pct_effective": 5.3,
+        "tail_ratio": 26.31,
+        "tail_events": 6,
+        "tail_pct_effective": 5.8,
         "pct_events_exceeding_implied": null,
-        "sufficient_sample": false,
-        "events_needed": 5
+        "sufficient_sample": true,
+        "events_needed": 0
       },
       "consider": {
-        "n_events": 59,
-        "n_wins": 34,
-        "win_rate": 57.6,
-        "total_pnl": -7864.8,
-        "expectancy": -133.3,
-        "profit_factor": 0.29,
-        "avg_win": 93.51,
+        "n_events": 61,
+        "n_wins": 36,
+        "win_rate": 59.0,
+        "total_pnl": -7413.2,
+        "expectancy": -121.53,
+        "profit_factor": 0.33,
+        "avg_win": 100.86,
         "avg_loss": -441.76,
         "largest_single_loss": -2813.2,
         "max_drawdown": 8329.6,
-        "sharpe": -0.28,
-        "sortino": -0.28,
-        "tail_ratio": 37.53,
-        "tail_events": 3,
-        "tail_pct_effective": 5.1,
+        "sharpe": -0.26,
+        "sortino": -0.26,
+        "tail_ratio": 69.23,
+        "tail_events": 4,
+        "tail_pct_effective": 6.6,
         "pct_events_exceeding_implied": null,
         "sufficient_sample": false,
-        "events_needed": 41
+        "events_needed": 39
       },
       "unknown_gates": {
         "n_events": 2,
@@ -3353,8 +3509,8 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-11-27T12:42:47.267611",
-    "age_minutes": 19.3,
+    "last_seen": "2026-11-30T12:45:56.703280",
+    "age_minutes": 17.2,
     "stale": false,
     "threshold_minutes": 180,
     "note": "hourly loop is current"
@@ -3364,6 +3520,14 @@
   "recent": [],
   "open_positions": [],
   "proposals": [
+    "Watchlist REMOVE?: AAPL \u2014 0 signals & 0 trades in 14d.",
+    "Watchlist REMOVE?: ABBV \u2014 0 signals & 0 trades in 14d.",
+    "Watchlist REMOVE?: ABNB \u2014 0 signals & 0 trades in 14d.",
+    "Watchlist REMOVE?: ADBE \u2014 0 signals & 0 trades in 14d.",
+    "Watchlist REMOVE?: AMAT \u2014 0 signals & 0 trades in 14d.",
+    "Watchlist REMOVE?: AMD \u2014 0 signals & 0 trades in 14d.",
+    "Watchlist REMOVE?: AMZN \u2014 0 signals & 0 trades in 14d.",
+    "Watchlist REMOVE?: ARM \u2014 0 signals & 0 trades in 14d.",
     "No changes proposed \u2014 baseline accruing. Keep collecting."
   ]
 }
