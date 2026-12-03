@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01T13:05:59.428127+00:00",
+  "generated": "2026-12-03T16:32:52.162749+00:00",
   "account": {
     "equity": 50712.34,
     "cash": 50712.34,
@@ -844,16 +844,16 @@
     }
   },
   "iv_quote_coverage": {
-    "events": 294,
-    "structures_attempted": 1470,
-    "structures_priced": 1094,
-    "priced_pct": 74.4,
+    "events": 301,
+    "structures_attempted": 1505,
+    "structures_priced": 1129,
+    "priced_pct": 75.0,
     "dropped_variants": {
-      "condor_0.7sd": 86,
+      "condor_0.7sd": 88,
       "condor_1.0sd": 106,
-      "condor_1.3sd": 140,
+      "condor_1.3sd": 139,
       "fly": 30,
-      "straddle": 14
+      "straddle": 13
     }
   },
   "implied_vs_realized": {
@@ -3513,11 +3513,11 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-01T12:20:40.235101",
-    "age_minutes": 45.3,
-    "stale": false,
+    "last_seen": "2026-12-01T23:20:43.365555",
+    "age_minutes": 2472.2,
+    "stale": true,
     "threshold_minutes": 180,
-    "note": "hourly loop is current"
+    "note": "hourly loop last wrote 41.2h ago \u2014 expected hourly"
   },
   "by_strategy": [],
   "by_hour": [],
