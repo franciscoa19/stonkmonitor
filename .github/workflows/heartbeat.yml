@@ -3,15 +3,18 @@ name: Bot heartbeat
 # An outside check that the trading bot is alive. The bot pushes its daily report
 # to this repository every weekday, holidays included, from 08:00 ET. Nothing on
 # the Mac can report the Mac itself being asleep, out of battery or offline, so
-# GitHub checks instead. A failed run means today's report has not arrived;
-# GitHub emails the person who last edited the schedule below, if Actions email
-# notifications are on (github.com/settings/notifications).
+# GitHub checks instead. A failed run means the latest report that should exist
+# (due by 10:00 ET each weekday) has not arrived; GitHub emails the person who
+# last edited the schedule below, if Actions email notifications are on
+# (github.com/settings/notifications). One email per missed report: later runs
+# that find the same report missing pass with a warning.
 
 on:
   schedule:
-    # 15:15 UTC = 10:15 ET in winter, 11:15 ET in summer, Monday to Friday.
-    # GitHub may start a scheduled run some minutes late.
-    - cron: '15 15 * * 1-5'
+    # Every 4 hours, every day. GitHub starts scheduled runs late (8 to 22 hours
+    # in the week of 2026-11-30) or drops them, so several runs a day keep the
+    # alert within hours of an outage; the check is correct whenever it runs.
+    - cron: '17 */4 * * *'
   workflow_dispatch:
     inputs:
       test_alert:
@@ -21,6 +24,7 @@ on:
 
 permissions:
   contents: read
+  actions: read          # to find the latest failed run, so an outage alerts once
 
 jobs:
   daily-report:
@@ -28,14 +32,21 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: Today's daily report reached GitHub
+      - name: The latest daily report due has reached GitHub
         env:
+          GH_TOKEN: ${{ github.token }}
           TEST_ALERT: ${{ inputs.test_alert }}
         run: |
           if [ "$TEST_ALERT" = "true" ]; then
-            echo "::warning::Test run: checked against tomorrow's date, so it fails on purpose."
-            now="$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%S+00:00)"
+            echo "::warning::Test run: checked four days ahead, so it fails on purpose."
+            now="$(date -u -d '+4 days' +%Y-%m-%dT%H:%M:%S+00:00)"
             python3 .github/scripts/report_heartbeat.py backend/reports/latest.json --now "$now"
-          else
-            python3 .github/scripts/report_heartbeat.py backend/reports/latest.json
+            exit $?
           fi
+          # When the latest failed scheduled run started. A failed lookup leaves
+          # this empty, which counts as no earlier alert, so the check still fails.
+          last_alert="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow heartbeat.yml \
+            --event schedule --status failure --limit 1 \
+            --json createdAt --jq '.[0].createdAt // ""' 2>/dev/null || true)"
+          python3 .github/scripts/report_heartbeat.py backend/reports/latest.json \
+            --last-alert "$last_alert"

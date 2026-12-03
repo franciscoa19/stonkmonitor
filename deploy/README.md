@@ -149,20 +149,36 @@ alerts; keep the trading API on its existing private bind address.
 
 `.github/workflows/heartbeat.yml` is a coarser outside check that needs nothing
 on the trading host. The bot pushes `backend/reports/latest.json` to this
-repository every weekday, holidays included, from 08:00 ET. Monday to Friday at
-15:15 UTC (10:15 ET in winter, 11:15 in summer) GitHub runs
-`.github/scripts/report_heartbeat.py`, and the run fails if the published report
-was not generated that day, Eastern time. GitHub then emails a "Run failed"
-notice to whoever last edited the schedule, if email is on for Actions at
-github.com/settings/notifications. It catches a Mac that is asleep, out of
-battery or offline at report time (as on 2026-11-23 to 11-25), and a report
-push that failed; it does not see a trading loop that stops after 08:00, which
-is what the push heartbeat above is for. To check that the email arrives, run
-the workflow by hand with **test_alert** ticked (Actions → Bot heartbeat → Run
-workflow, or `gh workflow run heartbeat.yml -f test_alert=true`): it fails on
-purpose. GitHub may start a scheduled run some minutes late, and disables
-scheduled workflows after 60 days without a commit (the daily reports prevent
-that while the bot runs).
+repository every weekday, holidays included, from 08:00 ET; each weekday's
+report is due by 10:00 ET. Every four hours (`17 */4 * * *`, every day) GitHub
+runs `.github/scripts/report_heartbeat.py`, which works out the latest report
+due at that moment — the most recent weekday whose 10:00 ET has passed — and
+fails if the published one is older. GitHub then emails a "Run failed" notice to
+whoever last edited the schedule, if email is on for Actions at
+github.com/settings/notifications.
+
+**One email per missed report.** Before failing, the run looks up when the
+latest failed *scheduled* run started (`gh run list … --status failure`, which is
+why the workflow has `actions: read`); if that was after the missing report fell
+due, the outage has already been reported and the run passes with a warning. A
+failed lookup counts as no earlier alert, so it errs toward emailing.
+
+**GitHub starts scheduled runs late.** In the week of 2026-11-30 the old
+once-a-day schedule (15:15 UTC) started 8 to 22 hours late, and a run at 00:49
+ET looked for that day's report before it was due — a false alarm. The check is
+now right whenever it runs, and six runs a day keep an alert within hours of an
+outage even when some start late or are dropped. Replayed on the report history
+since 11-20, on-time runs would have emailed once each for 11-23, 11-24, 12-02
+and 12-03 (11:17 ET) and never otherwise.
+
+It catches a Mac that is asleep, out of battery or offline at report time, and a
+report push that failed; it does not see a trading loop that stops after 10:00,
+which is what the push heartbeat above is for. To check that the email arrives,
+run the workflow by hand with **test_alert** ticked (Actions → Bot heartbeat →
+Run workflow, or `gh workflow run heartbeat.yml -f test_alert=true`): it checks
+four days ahead and fails on purpose; manual runs never count as an earlier
+alert. GitHub disables scheduled workflows after 60 days without a commit (the
+daily reports prevent that while the bot runs).
 
 ## Options quotes for live condor entries
 
