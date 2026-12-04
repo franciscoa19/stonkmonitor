@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T16:32:52.162749+00:00",
+  "generated": "2026-12-04T13:08:23.556246+00:00",
   "account": {
     "equity": 50712.34,
     "cash": 50712.34,
@@ -11,7 +11,7 @@
     "total_pnl": 712.3399999999965,
     "total_pnl_pct": 1.4246799999999928,
     "open_positions": 0,
-    "days_running": 83,
+    "days_running": 85,
     "error": null
   },
   "metrics": {
@@ -385,14 +385,22 @@
     {
       "date": "2026-12-01",
       "equity": 50712.34
+    },
+    {
+      "date": "2026-12-03",
+      "equity": 50712.34
+    },
+    {
+      "date": "2026-12-04",
+      "equity": 50712.34
     }
   ],
   "iv_rv": {
-    "resolved": 63,
+    "resolved": 64,
     "wins": 30,
-    "win_rate": 47.6,
-    "avg_edge_pct": -1.41,
-    "open": 3
+    "win_rate": 46.9,
+    "avg_edge_pct": -1.5,
+    "open": 4
   },
   "iv_condors": {
     "closed": 14,
@@ -3395,11 +3403,11 @@
   ],
   "excluding_market_events": {
     "iv_rv": {
-      "resolved": 53,
+      "resolved": 54,
       "wins": 27,
-      "win_rate": 50.9,
-      "avg_edge_pct": -1.21,
-      "open": 3
+      "win_rate": 50.0,
+      "avg_edge_pct": -1.33,
+      "open": 4
     },
     "iv_condors": {
       "closed": 12,
@@ -3513,11 +3521,11 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-01T23:20:43.365555",
-    "age_minutes": 2472.2,
-    "stale": true,
+    "last_seen": "2026-12-04T12:35:20.902768",
+    "age_minutes": 33.1,
+    "stale": false,
     "threshold_minutes": 180,
-    "note": "hourly loop last wrote 41.2h ago \u2014 expected hourly"
+    "note": "hourly loop is current"
   },
   "by_strategy": [],
   "by_hour": [],
