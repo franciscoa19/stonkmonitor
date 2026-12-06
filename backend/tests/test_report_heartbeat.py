@@ -62,6 +62,21 @@ def test_alive_when_the_latest_report_due_is_published(generated, now, alive):
     assert (heartbeat.problems({"generated": generated}, at(now)) == []) is alive
 
 
+@pytest.mark.parametrize("generated", [
+    "2026-12-02T16:22:01+00:00",   # more than five minutes ahead
+    "2026-12-03T13:02:00+00:00",   # tomorrow cannot prove today's liveness
+    "2027-01-01T13:00:00+00:00",
+])
+def test_future_report_does_not_hide_an_outage(generated):
+    found = heartbeat.problems({"generated": generated}, at("2026-12-02T16:17:00+00:00"))
+    assert found and "future" in found[0]
+
+
+@pytest.mark.parametrize("generated", ["2026-12-02T16:17:01+00:00", "2026-12-02T16:22:00+00:00"])
+def test_small_report_clock_skew_is_tolerated(generated):
+    assert heartbeat.problems({"generated": generated}, at("2026-12-02T16:17:00+00:00")) == []
+
+
 def test_the_alert_names_the_missing_report_and_the_last_one_seen():
     [message] = heartbeat.problems({"generated": TUE}, at("2026-12-03T16:30:00+00:00"))
     assert "no daily report for Thu 2026-12-03 (due by 10:00 ET)" in message
@@ -84,16 +99,45 @@ NOW = "2026-12-02T20:17:00+00:00"           # 15:17 ET Wed; Wednesday's report d
     ("2026-12-02T15:00:00+00:00", True),        # exactly at the deadline
     ("2026-12-02T14:59:59+00:00", False),       # before Wednesday's report was due
     ("2026-12-01T16:17:00Z", False),            # Tuesday's outage, not this one
+    ("2026-12-02T20:17:00Z", True),             # at the check's own time
+    ("2026-12-02T20:17:01Z", False),            # cannot already have alerted in the future
+    ("2027-01-01T16:17:00Z", False),
     ("", False), (None, False), ("garbage", False),
 ])
 def test_one_email_per_missed_report(last_alert, repeat):
     assert heartbeat.already_alerted(last_alert, at(NOW)) is repeat
 
 
+def test_a_clock_time_without_an_offset_is_utc():
+    """main() always passes a dated time; a direct call with an undated one must
+    mean UTC, not crash comparing it with the dated report and alert times."""
+    naive_now = datetime(2026, 12, 2, 20, 17)           # NOW without its offset
+    assert heartbeat.already_alerted("2026-12-02T16:17:43Z", naive_now) is True
+    assert heartbeat.already_alerted("2026-12-02T20:17:01Z", naive_now) is False
+    assert heartbeat.problems({"generated": TUE}, naive_now)
+    assert heartbeat.problems({"generated": WED}, naive_now) == []
+    assert heartbeat.problems({"generated": "2026-12-02T20:22:01Z"}, naive_now)   # future
+
+
 def _report(tmp_path, generated):
     path = tmp_path / "latest.json"
     path.write_text(json.dumps({"generated": generated}))
     return str(path)
+
+
+def test_future_last_alert_does_not_silence_a_missing_report(tmp_path, capsys):
+    stale = _report(tmp_path, TUE)
+    assert heartbeat.main([stale, "--now", NOW, "--last-alert", "2027-01-01T16:17:00Z"]) == 1
+    assert "::error title=Trading bot not reporting::" in capsys.readouterr().out
+
+
+def test_future_report_fails_until_a_valid_report_replaces_it(tmp_path, capsys):
+    report = _report(tmp_path, "2027-01-01T13:00:00Z")
+    assert heartbeat.main([report, "--now", NOW]) == 1
+    assert "future" in capsys.readouterr().out
+    report = _report(tmp_path, WED)
+    assert heartbeat.main([report, "--now", NOW]) == 0
+    assert "OK:" in capsys.readouterr().out
 
 
 def test_exit_status_and_output(tmp_path, capsys):

@@ -29,6 +29,7 @@ from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
 DUE_BY = time(10, 0)        # the report is generated from 08:00 ET; allow two hours
+MAX_REPORT_CLOCK_SKEW = timedelta(minutes=5)
 
 
 def _aware(value: datetime) -> datetime:
@@ -54,6 +55,9 @@ def problems(report: object, now: datetime) -> list[str]:
         generated = _aware(datetime.fromisoformat(report["generated"]))
     except (KeyError, TypeError, ValueError):
         return ["the published report has no readable 'generated' time"]
+    if generated - now > MAX_REPORT_CLOCK_SKEW:
+        return ["the published report's 'generated' time is in the future "
+                "(more than five minutes); check the trading host's clock"]
     due = latest_due(now)
     made = generated.astimezone(ET)
     if made.date() < due:
@@ -66,11 +70,12 @@ def problems(report: object, now: datetime) -> list[str]:
 
 def already_alerted(last_alert: str | None, now: datetime) -> bool:
     """True when a failed scheduled run started after the missing report fell due."""
+    now = _aware(now)
     try:
         alerted = _aware(datetime.fromisoformat(last_alert))
     except (TypeError, ValueError):
         return False
-    return alerted >= _deadline(latest_due(now))
+    return _deadline(latest_due(now)) <= alerted <= now
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -162,6 +162,10 @@ latest failed *scheduled* run started (`gh run list … --status failure`, which
 why the workflow has `actions: read`); if that was after the missing report fell
 due, the outage has already been reported and the run passes with a warning. A
 failed lookup counts as no earlier alert, so it errs toward emailing.
+An alert timestamp later than the check's current time is also ignored: it
+cannot establish that an alert has already happened. A report timestamp more
+than five minutes in the future fails the check rather than hiding an outage;
+the five-minute allowance tolerates small clock differences between hosts.
 
 **GitHub starts scheduled runs late.** In the week of 2026-11-30 the old
 once-a-day schedule (15:15 UTC) started 8 to 22 hours late, and a run at 00:49
