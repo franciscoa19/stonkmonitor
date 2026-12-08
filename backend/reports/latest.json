@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T13:07:15.053361+00:00",
+  "generated": "2026-12-08T13:07:18.423180+00:00",
   "account": {
     "equity": 50712.34,
     "cash": 50712.34,
@@ -11,7 +11,7 @@
     "total_pnl": 712.3399999999965,
     "total_pnl_pct": 1.4246799999999928,
     "open_positions": 0,
-    "days_running": 88,
+    "days_running": 89,
     "error": null
   },
   "metrics": {
@@ -405,6 +405,10 @@
     {
       "date": "2026-12-07",
       "equity": 50712.34
+    },
+    {
+      "date": "2026-12-08",
+      "equity": 50712.34
     }
   ],
   "iv_rv": {
@@ -412,7 +416,7 @@
     "wins": 32,
     "win_rate": 48.5,
     "avg_edge_pct": -1.32,
-    "open": 3
+    "open": 4
   },
   "iv_condors": {
     "closed": 14,
@@ -3536,7 +3540,7 @@
       "wins": 29,
       "win_rate": 51.8,
       "avg_edge_pct": -1.12,
-      "open": 3
+      "open": 4
     },
     "iv_condors": {
       "closed": 12,
@@ -3650,8 +3654,8 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-07T12:26:53.426558",
-    "age_minutes": 40.4,
+    "last_seen": "2026-12-08T12:30:49.787529",
+    "age_minutes": 36.5,
     "stale": false,
     "threshold_minutes": 180,
     "note": "hourly loop is current"
@@ -3661,14 +3665,6 @@
   "recent": [],
   "open_positions": [],
   "proposals": [
-    "Watchlist REMOVE?: AAPL \u2014 0 signals & 0 trades in 14d.",
-    "Watchlist REMOVE?: ABBV \u2014 0 signals & 0 trades in 14d.",
-    "Watchlist REMOVE?: ABNB \u2014 0 signals & 0 trades in 14d.",
-    "Watchlist REMOVE?: AMAT \u2014 0 signals & 0 trades in 14d.",
-    "Watchlist REMOVE?: AMD \u2014 0 signals & 0 trades in 14d.",
-    "Watchlist REMOVE?: AMZN \u2014 0 signals & 0 trades in 14d.",
-    "Watchlist REMOVE?: ARM \u2014 0 signals & 0 trades in 14d.",
-    "Watchlist REMOVE?: AVGO \u2014 0 signals & 0 trades in 14d.",
     "No changes proposed \u2014 baseline accruing. Keep collecting."
   ]
 }
