@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T13:07:18.423180+00:00",
+  "generated": "2026-12-09T13:07:21.533840+00:00",
   "account": {
     "equity": 50712.34,
     "cash": 50712.34,
@@ -11,7 +11,7 @@
     "total_pnl": 712.3399999999965,
     "total_pnl_pct": 1.4246799999999928,
     "open_positions": 0,
-    "days_running": 89,
+    "days_running": 90,
     "error": null
   },
   "metrics": {
@@ -408,6 +408,10 @@
     },
     {
       "date": "2026-12-08",
+      "equity": 50712.34
+    },
+    {
+      "date": "2026-12-09",
       "equity": 50712.34
     }
   ],
@@ -868,16 +872,16 @@
     }
   },
   "iv_quote_coverage": {
-    "events": 302,
-    "structures_attempted": 1510,
-    "structures_priced": 1129,
-    "priced_pct": 74.8,
+    "events": 304,
+    "structures_attempted": 1520,
+    "structures_priced": 1141,
+    "priced_pct": 75.1,
     "dropped_variants": {
-      "condor_0.7sd": 89,
-      "condor_1.0sd": 107,
-      "condor_1.3sd": 140,
-      "fly": 31,
-      "straddle": 14
+      "condor_0.7sd": 88,
+      "condor_1.0sd": 108,
+      "condor_1.3sd": 141,
+      "fly": 29,
+      "straddle": 13
     }
   },
   "implied_vs_realized": {
@@ -3654,7 +3658,7 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-08T12:30:49.787529",
+    "last_seen": "2026-12-09T12:30:54.809166",
     "age_minutes": 36.5,
     "stale": false,
     "threshold_minutes": 180,
