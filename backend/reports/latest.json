@@ -1,23 +1,23 @@
 {
-  "generated": "2026-12-10T13:06:12.461421+00:00",
+  "generated": "2026-12-11T13:06:15.442776+00:00",
   "account": {
-    "equity": 50645.12,
-    "cash": 50934.12,
-    "buying_power": 200736.48,
+    "equity": 50912.95,
+    "cash": 50912.95,
+    "buying_power": 203651.8,
     "paper": true,
     "start_equity": 50000.0,
     "baseline": "net_deposits",
     "net_deposits": 50000.0,
-    "total_pnl": 645.1200000000026,
-    "total_pnl_pct": 1.2902400000000052,
-    "open_positions": 4,
+    "total_pnl": 912.9499999999971,
+    "total_pnl_pct": 1.825899999999994,
+    "open_positions": 1,
     "days_running": 90,
     "error": null
   },
   "metrics": {
     "closed_trades": 0,
-    "closed_condors": 14,
-    "closed_all": 14,
+    "closed_condors": 15,
+    "closed_all": 15,
     "wins": 0,
     "losses": 0,
     "win_rate": 0.0,
@@ -30,34 +30,30 @@
     "trades_per_day": 0.0
   },
   "account_risk": {
-    "equity": 50645.12,
+    "equity": 50912.95,
     "max_risk_pct": 0.06,
-    "risk_cap": 3038.7072,
-    "open_risk": 528.0,
-    "open_risk_pct": 0.0104,
-    "condor_risk": 528.0,
+    "risk_cap": 3054.777,
+    "open_risk": 0.0,
+    "open_risk_pct": 0.0,
+    "condor_risk": 0.0,
     "position_risk": 0.0,
     "pending_risk": 0.0,
     "manual_risk": 0.0,
     "broker_order_risk": 0.0,
-    "risk_headroom": 2510.7072,
+    "risk_headroom": 3054.777,
     "cash_reserve_pct": 0.2,
-    "cash_reserve": 10129.024,
-    "free_cash": 50184.12,
-    "free_cash_pct": 0.9909,
+    "cash_reserve": 10182.59,
+    "free_cash": 50912.95,
+    "free_cash_pct": 1.0,
     "unlisted_reserved": 0.0,
-    "cash_available": 40055.096
+    "cash_available": 40730.36
   },
   "account_risk_error": null,
   "activity": {
     "tag": "MEASURED",
-    "note": "No single-leg entries \u2014 that engine is paused. The condor path is carrying it: 14 closed, 1 open."
+    "note": "No single-leg entries \u2014 that engine is paused. The condor path is carrying it: 15 closed, 0 open."
   },
   "equity_curve": [
-    {
-      "date": "2026-09-10",
-      "equity": 49726.05
-    },
     {
       "date": "2026-09-11",
       "equity": 50261.75
@@ -412,41 +408,28 @@
     },
     {
       "date": "2026-12-10",
-      "equity": 50645.12
+      "equity": 50913.04
+    },
+    {
+      "date": "2026-12-11",
+      "equity": 50912.95
     }
   ],
   "iv_rv": {
-    "resolved": 66,
-    "wins": 32,
-    "win_rate": 48.5,
-    "avg_edge_pct": -1.32,
+    "resolved": 67,
+    "wins": 33,
+    "win_rate": 49.3,
+    "avg_edge_pct": -1.27,
     "open": 6
   },
   "iv_condors": {
-    "closed": 14,
-    "wins": 11,
-    "win_rate": 78.6,
-    "total_pnl": -1417.0,
-    "open": 1,
+    "closed": 15,
+    "wins": 12,
+    "win_rate": 80.0,
+    "total_pnl": -1216.0,
+    "open": 0,
     "pending": 0,
-    "open_detail": [
-      {
-        "ticker": "ADBE",
-        "status": "open",
-        "settlement_note": null,
-        "qty": 1,
-        "expiry": "2026-12-11",
-        "earnings_date": "2026-12-09",
-        "strikes": "180.0/187.5 \u2014 230.0/237.5",
-        "credit_collected": 222.0,
-        "max_risk": 528.0,
-        "unrealized_pnl": -67.0,
-        "pct_of_max_risk": -12.7,
-        "legs_matched": 4,
-        "legs_expected": 4,
-        "partial": false
-      }
-    ]
+    "open_detail": []
   },
   "iv_variants": [
     {
@@ -889,16 +872,16 @@
     }
   },
   "iv_quote_coverage": {
-    "events": 310,
-    "structures_attempted": 1550,
-    "structures_priced": 1159,
-    "priced_pct": 74.8,
+    "events": 315,
+    "structures_attempted": 1575,
+    "structures_priced": 1182,
+    "priced_pct": 75.0,
     "dropped_variants": {
       "condor_0.7sd": 92,
-      "condor_1.0sd": 111,
-      "condor_1.3sd": 144,
-      "fly": 30,
-      "straddle": 14
+      "condor_1.0sd": 113,
+      "condor_1.3sd": 146,
+      "fly": 29,
+      "straddle": 13
     }
   },
   "implied_vs_realized": {
@@ -3545,7 +3528,7 @@
     "halted_at": null,
     "halted_reason": null,
     "rearmed_at": null,
-    "closes_counted": 14
+    "closes_counted": 15
   },
   "market_events": [
     {
@@ -3557,18 +3540,18 @@
   ],
   "excluding_market_events": {
     "iv_rv": {
-      "resolved": 56,
-      "wins": 29,
-      "win_rate": 51.8,
-      "avg_edge_pct": -1.12,
+      "resolved": 57,
+      "wins": 30,
+      "win_rate": 52.6,
+      "avg_edge_pct": -1.06,
       "open": 6
     },
     "iv_condors": {
-      "closed": 12,
-      "wins": 11,
-      "win_rate": 91.7,
-      "total_pnl": 1283.0,
-      "open": 1,
+      "closed": 13,
+      "wins": 12,
+      "win_rate": 92.3,
+      "total_pnl": 1484.0,
+      "open": 0,
       "pending": 0
     },
     "iv_gate_comparison": {
@@ -3675,8 +3658,8 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-10T12:46:13.309625",
-    "age_minutes": 20.0,
+    "last_seen": "2026-12-11T12:46:19.003573",
+    "age_minutes": 19.9,
     "stale": false,
     "threshold_minutes": 180,
     "note": "hourly loop is current"
@@ -3686,32 +3669,11 @@
   "recent": [],
   "open_positions": [
     {
-      "symbol": "ADBE261211C00230000",
-      "qty": -1.0,
-      "pnl": -30.0,
-      "pnl_pct": -12.0,
-      "market_val": -280.0
-    },
-    {
       "symbol": "ADBE261211C00237500",
       "qty": 1.0,
-      "pnl": -5.0,
-      "pnl_pct": -3.33,
-      "market_val": 145.0
-    },
-    {
-      "symbol": "ADBE261211P00180000",
-      "qty": 1.0,
-      "pnl": -18.0,
-      "pnl_pct": -15.0,
-      "market_val": 102.0
-    },
-    {
-      "symbol": "ADBE261211P00187500",
-      "qty": -1.0,
-      "pnl": -14.0,
-      "pnl_pct": -5.79,
-      "market_val": -256.0
+      "pnl": -150.0,
+      "pnl_pct": -100.0,
+      "market_val": 0.0
     }
   ],
   "proposals": [
