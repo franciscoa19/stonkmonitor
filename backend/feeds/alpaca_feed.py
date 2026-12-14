@@ -19,6 +19,7 @@ from alpaca.data.timeframe import TimeFrame
 from alpaca.data.live import StockDataStream
 from datetime import date, datetime, time, timedelta, timezone
 
+import sdk_timeouts
 from market_time import ET, et_now
 
 logger = logging.getLogger(__name__)
@@ -102,8 +103,8 @@ class AlpacaFeed:
     def __init__(self, api_key: str, secret_key: str):
         self.api_key = api_key
         self.secret_key = secret_key
-        self.stock_client = StockHistoricalDataClient(api_key, secret_key)
-        self.option_client = OptionHistoricalDataClient(api_key, secret_key)
+        self.stock_client = sdk_timeouts.bound(StockHistoricalDataClient(api_key, secret_key))
+        self.option_client = sdk_timeouts.bound(OptionHistoricalDataClient(api_key, secret_key))
 
     def get_latest_quote(self, ticker: str) -> dict:
         """Get latest bid/ask/last for a stock."""

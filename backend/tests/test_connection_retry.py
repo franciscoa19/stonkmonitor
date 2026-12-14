@@ -17,8 +17,6 @@ from datetime import date, datetime, timezone
 
 import pytest
 import requests
-from alpaca.data import OptionHistoricalDataClient, StockHistoricalDataClient
-from alpaca.trading.client import TradingClient
 
 from feeds.alpaca_feed import AlpacaFeed
 from trading.alpaca_trader import AlpacaTrader
@@ -93,7 +91,8 @@ def broker():
         server = FlakyBroker(plan)
         servers.append(server)
         trader = AlpacaTrader("test-key", "test-secret", paper=True)
-        trader.client = TradingClient("test-key", "test-secret", paper=True, url_override=server.url)
+        # Keep the production transport (including its network timeouts).
+        trader.client._base_url = server.url
         return server, trader
 
     yield start
@@ -102,7 +101,7 @@ def broker():
 
 
 def lookup(trader):
-    """The SDK sets no timeout; a hang fails the test instead of stalling it."""
+    """A short outer check also catches regressions in the production transport."""
     with ThreadPoolExecutor(1) as pool:
         return pool.submit(trader.get_option_contracts, "TEST",
                            date(2026, 11, 1), date(2026, 11, 30), "call").result(timeout=15)
@@ -178,8 +177,8 @@ def data_api():
         server = FlakyBroker(plan, body=market_data)
         servers.append(server)
         feed = AlpacaFeed("test-key", "test-secret")
-        feed.stock_client = StockHistoricalDataClient("test-key", "test-secret", url_override=server.url)
-        feed.option_client = OptionHistoricalDataClient("test-key", "test-secret", url_override=server.url)
+        # Keep the production transport (including its network timeouts).
+        feed.stock_client._base_url = feed.option_client._base_url = server.url
         return server, feed
 
     yield start

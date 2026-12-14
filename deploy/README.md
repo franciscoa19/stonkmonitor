@@ -200,6 +200,24 @@ Before enabling live entries, verify OPRA access with the intended account
 using a read-only [latest-quotes request](https://docs.alpaca.markets/us/reference/optionlatestquotes).
 An OPRA quote is not a promise that all four legs will fill at the quoted price.
 
+## Broker SDK network timeouts
+
+`backend/sdk_timeouts.py` gives every Alpaca SDK client (trading, stock data,
+option data) its own HTTP adapters with a five-second connection timeout and a
+20-second read inactivity timeout. These cover account, position and contract
+reads, stock prices, daily closes and option chains, plus SDK
+order/cancellation calls, in paper and live mode. They do not change other
+requests sessions or the raw REST path, which already has its own timeout.
+
+Existing read retry limits and order identity/reconciliation behavior remain
+in place; the adapters add no automatic request retries. An account timeout
+does not supply a balance for sizing, a price timeout is no price (an
+expiry-day decision waits for the next cycle; a forced close goes ahead), and a
+submission timeout remains ambiguous until reconciled. These are socket
+timeouts, not an overall operation deadline: retries, rate-limit waits, OS name
+resolution, and responses that keep sending data can take longer. New backend
+processes use the fix after deployment; an existing process needs a restart.
+
 ## Account-wide limits
 
 Two settings in `backend/.env` bound the whole account, whatever the per-trade

@@ -337,6 +337,7 @@ async def test_leftover_wings_stop_being_recognised_once_their_expiry_is_long_pa
     assert (await option_ownership(database, b))["entry_block_reason"]
 
 
+@pytest.mark.usefixtures("session")  # freeze today before LATER; otherwise the expiry ages out
 async def test_a_fill_that_claims_to_have_left_a_short_open_fails_closed(database):
     row = await condor(database, expiry=LATER)
     wings_only = json.dumps([l for l in json.loads(row["legs_json"]) if l["side"] == "buy"])

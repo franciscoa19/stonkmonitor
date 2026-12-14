@@ -16,6 +16,7 @@ from alpaca.trading.requests import (
 )
 from alpaca.trading.enums import OrderSide, TimeInForce, AssetClass, OrderClass
 
+import sdk_timeouts
 import tls_trust
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,7 @@ class AlpacaTrader:
     def __init__(self, api_key: str, secret_key: str, paper: bool = True, options_feed: str = "auto"):
         self.paper = paper
         self.options_feed = options_feed
-        self.client = TradingClient(api_key, secret_key, paper=paper)
+        self.client = sdk_timeouts.bound(TradingClient(api_key, secret_key, paper=paper))
         # Raw-REST essentials for multi-leg (mleg) orders — alpaca-py 0.29 has no
         # OptionLegRequest/MLEG, but the REST API supports it (verified on paper).
         self._key = api_key
