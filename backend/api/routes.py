@@ -595,7 +595,8 @@ async def get_watchlist():
 @router.post("/watchlist")
 async def add_to_watchlist(req: WatchlistRequest):
     from main import db
-    ticker = req.ticker.upper()
+    import symbols
+    ticker = symbols.canonical(req.ticker)
     if ticker not in _watchlist:
         _watchlist.append(ticker)
     await db.add_watchlist(ticker)   # persist across restarts
@@ -605,7 +606,8 @@ async def add_to_watchlist(req: WatchlistRequest):
 @router.delete("/watchlist/{ticker}")
 async def remove_from_watchlist(ticker: str):
     from main import db
-    t = ticker.upper()
+    import symbols
+    t = symbols.canonical(ticker)
     if t in _watchlist:
         _watchlist.remove(t)
     await db.remove_watchlist(t)

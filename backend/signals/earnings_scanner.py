@@ -24,6 +24,7 @@ from typing import Optional
 import numpy as np
 from scipy.interpolate import interp1d
 
+import symbols
 from market_time import ET, et_today
 from signals.iv_executor import is_pre_earnings_entry_window
 
@@ -387,7 +388,7 @@ async def scan_ticker_with_reason(ticker: str) -> tuple[Optional[EarningsSetup],
     front expiry has no usable quote yet — unquoted, an empty side, or a read
     that failed (worth asking again soon) — "error" for anything else that
     failed, None when the scan ran."""
-    ticker = ticker.strip().upper()
+    ticker = symbols.canonical(ticker)
     if not ticker:
         return None, None
 
@@ -418,7 +419,9 @@ def _compute_sync(ticker: str) -> Optional[EarningsSetup]:
     """Blocking yfinance computation — call via run_in_executor."""
     import yfinance as yf
 
-    stock = yf.Ticker(ticker)
+    # Yahoo spells a share class with a dash (HEI-A); HEI.A is "possibly
+    # delisted" there. The setup keeps the bot's own spelling (symbols.py).
+    stock = yf.Ticker(symbols.yahoo(ticker))
 
     # ── Check options exist ────────────────────────────────────────────
     try:

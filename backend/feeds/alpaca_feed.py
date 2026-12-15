@@ -20,6 +20,7 @@ from alpaca.data.live import StockDataStream
 from datetime import date, datetime, time, timedelta, timezone
 
 import sdk_timeouts
+import symbols
 from market_time import ET, et_now
 
 logger = logging.getLogger(__name__)
@@ -109,13 +110,14 @@ class AlpacaFeed:
     def get_latest_quote(self, ticker: str) -> dict:
         """Get latest bid/ask/last for a stock."""
         try:
-            req = StockLatestQuoteRequest(symbol_or_symbols=ticker.upper())
+            sym = symbols.alpaca(ticker)
+            req = StockLatestQuoteRequest(symbol_or_symbols=sym)
             result = _retry_dropped_connection(lambda: self.stock_client.get_stock_latest_quote(req))
-            quote = result.get(ticker.upper())
+            quote = result.get(sym)
             if not quote:
                 return {}
             return {
-                "ticker": ticker.upper(),
+                "ticker": sym,
                 "bid": float(quote.bid_price),
                 "ask": float(quote.ask_price),
                 "bid_size": int(quote.bid_size),
@@ -129,12 +131,13 @@ class AlpacaFeed:
     def get_latest_trade(self, ticker: str) -> dict:
         """The most recent trade print: {price, timestamp}, or {} if unavailable."""
         try:
-            req = StockLatestTradeRequest(symbol_or_symbols=ticker.upper())
+            sym = symbols.alpaca(ticker)
+            req = StockLatestTradeRequest(symbol_or_symbols=sym)
             result = _retry_dropped_connection(lambda: self.stock_client.get_stock_latest_trade(req))
-            trade = result.get(ticker.upper())
+            trade = result.get(sym)
             if not trade:
                 return {}
-            return {"ticker": ticker.upper(), "price": float(trade.price),
+            return {"ticker": sym, "price": float(trade.price),
                     "timestamp": trade.timestamp.isoformat()}
         except Exception as e:
             logger.error(f"Alpaca trade error for {ticker}: {e}")
@@ -159,14 +162,15 @@ class AlpacaFeed:
             end = et_now()
             start = end - timedelta(days=days)
 
+            sym = symbols.alpaca(ticker)
             req = StockBarsRequest(
-                symbol_or_symbols=ticker.upper(),
+                symbol_or_symbols=sym,
                 timeframe=tf,
                 start=start,
                 end=end,
             )
             bars = _retry_dropped_connection(lambda: self.stock_client.get_stock_bars(req))
-            bar_list = bars.data.get(ticker.upper(), [])
+            bar_list = bars.data.get(sym, [])
             return [
                 {
                     "t": b.timestamp.isoformat(),
@@ -206,8 +210,9 @@ class AlpacaFeed:
             if end < day + timedelta(minutes=close_minute) + CLOSE_REPORTED_AFTER:
                 logger.debug(f"Daily close for {ticker} on {session_date} not readable yet")
                 return None
+            sym = symbols.alpaca(ticker)
             req = StockBarsRequest(
-                symbol_or_symbols=ticker.upper(),
+                symbol_or_symbols=sym,
                 timeframe=TimeFrame.Day,
                 start=start,
                 end=end,
@@ -217,7 +222,7 @@ class AlpacaFeed:
             # raised and left every expiry-based evaluation unresolved.
             resp = _retry_dropped_connection(lambda: self.stock_client.get_stock_bars(req))
             data = getattr(resp, "data", resp) or {}
-            bars = data.get(ticker.upper(), []) if hasattr(data, "get") else []
+            bars = data.get(sym, []) if hasattr(data, "get") else []
             for bar in reversed(bars):
                 if bar.timestamp.date() == target:
                     return float(bar.close)
@@ -230,8 +235,9 @@ class AlpacaFeed:
         """Get option chain with IV for a ticker."""
         try:
             exp_date = (et_now() + timedelta(days=expiry_days)).strftime("%Y-%m-%d")
+            sym = symbols.alpaca(ticker)
             req = OptionChainRequest(
-                underlying_symbol=ticker.upper(),
+                underlying_symbol=sym,
                 expiration_date_lte=exp_date,
             )
             chain = _retry_dropped_connection(lambda: self.option_client.get_option_chain(req))
@@ -245,7 +251,7 @@ class AlpacaFeed:
                     option_type = {"C": "call", "P": "put"}[suffix[6]]
                     results.append({
                         "symbol": symbol,
-                        "underlying": ticker.upper(),
+                        "underlying": sym,
                         "strike": int(suffix[7:]) / 1000,
                         "expiry": expiry.isoformat(),
                         "type": option_type,

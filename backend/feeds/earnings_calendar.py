@@ -22,6 +22,7 @@ from math import isfinite
 from pathlib import Path
 from typing import Iterable, Optional
 
+import symbols
 import tls_trust
 from market_time import ET, et_today
 
@@ -180,7 +181,7 @@ def _ensure_fresh() -> None:
 
 def _record(ticker: str) -> Optional[dict]:
     """A ticker's entry, if it is still ahead and Nasdaq has listed it lately."""
-    rec = _cache["map"].get((ticker or "").strip().upper())
+    rec = _cache["map"].get(symbols.canonical(ticker))
     if not rec:
         return None
     try:
@@ -234,7 +235,7 @@ def get_upcoming_reporters(max_days: int, min_market_cap: float = 0.0,
         logger.debug(f"earnings calendar refresh failed: {e}")
         return []
     today = et_today()
-    skip = {t.strip().upper() for t in exclude}
+    skip = {symbols.canonical(t) for t in exclude}
     out = []
     for sym in list(_cache["map"]):
         rec = _record(sym)
@@ -273,7 +274,8 @@ def _yahoo_measurement_reporters(today: date, max_days: int, min_market_cap: flo
         for raw_symbol, row in frame.iterrows():
             if not isinstance(raw_symbol, str):
                 continue
-            ticker = raw_symbol.strip().upper()
+            # Yahoo writes HEI-A where Nasdaq and the broker write HEI.A.
+            ticker = symbols.canonical(raw_symbol)
             if not ticker or ticker in exclude:
                 continue
             try:
@@ -297,7 +299,7 @@ def get_measurement_reporters(max_days: int, min_market_cap: float = 0.0,
                               limit: Optional[int] = None,
                               exclude: Iterable[str] = ()) -> list[dict]:
     """Fill research discovery gaps without supplying timing to the order path."""
-    skip = {ticker.strip().upper() for ticker in exclude}
+    skip = {symbols.canonical(ticker) for ticker in exclude}
     nasdaq = get_upcoming_reporters(max_days, min_market_cap, exclude=skip)
     today = et_today()
     answered = _cache["answered_days"]

@@ -17,6 +17,7 @@ from alpaca.trading.requests import (
 from alpaca.trading.enums import OrderSide, TimeInForce, AssetClass, OrderClass
 
 import sdk_timeouts
+import symbols
 import tls_trust
 
 logger = logging.getLogger(__name__)
@@ -523,7 +524,9 @@ class AlpacaTrader:
         """List tradable option contracts for an underlying within a date window."""
         try:
             from alpaca.trading.requests import GetOptionContractsRequest
-            kw = dict(underlying_symbols=[underlying.upper()],
+            # Alpaca spells a share class with a dot (HEI.A); Yahoo's HEI-A is
+            # "invalid underlying symbols" (symbols.py).
+            kw = dict(underlying_symbols=[symbols.alpaca(underlying)],
                       expiration_date_gte=exp_gte, expiration_date_lte=exp_lte, limit=limit)
             if opt_type:
                 kw["type"] = opt_type
