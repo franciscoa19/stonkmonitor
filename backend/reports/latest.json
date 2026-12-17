@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-16T13:06:49.926091+00:00",
+  "generated": "2026-12-17T13:08:31.240324+00:00",
   "account": {
     "equity": 50912.95,
     "cash": 50912.95,
@@ -54,10 +54,6 @@
     "note": "No single-leg entries \u2014 that engine is paused. The condor path is carrying it: 15 closed, 0 open."
   },
   "equity_curve": [
-    {
-      "date": "2026-09-16",
-      "equity": 50261.51
-    },
     {
       "date": "2026-09-17",
       "equity": 50261.51
@@ -413,14 +409,18 @@
     {
       "date": "2026-12-16",
       "equity": 50912.95
+    },
+    {
+      "date": "2026-12-17",
+      "equity": 50912.95
     }
   ],
   "iv_rv": {
-    "resolved": 70,
+    "resolved": 71,
     "wins": 35,
-    "win_rate": 50.0,
-    "avg_edge_pct": -1.17,
-    "open": 3
+    "win_rate": 49.3,
+    "avg_edge_pct": -1.28,
+    "open": 2
   },
   "iv_condors": {
     "closed": 15,
@@ -874,13 +874,13 @@
   "iv_quote_coverage": {
     "events": 317,
     "structures_attempted": 1585,
-    "structures_priced": 1186,
-    "priced_pct": 74.8,
+    "structures_priced": 1189,
+    "priced_pct": 75.0,
     "dropped_variants": {
-      "condor_0.7sd": 94,
-      "condor_1.0sd": 113,
-      "condor_1.3sd": 150,
-      "fly": 29,
+      "condor_0.7sd": 92,
+      "condor_1.0sd": 112,
+      "condor_1.3sd": 149,
+      "fly": 30,
       "straddle": 13
     }
   },
@@ -3603,11 +3603,11 @@
   ],
   "excluding_market_events": {
     "iv_rv": {
-      "resolved": 60,
+      "resolved": 61,
       "wins": 32,
-      "win_rate": 53.3,
-      "avg_edge_pct": -0.96,
-      "open": 3
+      "win_rate": 52.5,
+      "avg_edge_pct": -1.08,
+      "open": 2
     },
     "iv_condors": {
       "closed": 13,
@@ -3721,8 +3721,8 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-16T12:36:30.281778",
-    "age_minutes": 30.3,
+    "last_seen": "2026-12-17T12:43:38.323711",
+    "age_minutes": 24.9,
     "stale": false,
     "threshold_minutes": 180,
     "note": "hourly loop is current"
