@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17T13:08:31.240324+00:00",
+  "generated": "2026-12-18T13:05:33.081162+00:00",
   "account": {
     "equity": 50912.95,
     "cash": 50912.95,
@@ -54,10 +54,6 @@
     "note": "No single-leg entries \u2014 that engine is paused. The condor path is carrying it: 15 closed, 0 open."
   },
   "equity_curve": [
-    {
-      "date": "2026-09-17",
-      "equity": 50261.51
-    },
     {
       "date": "2026-09-18",
       "equity": 50261.51
@@ -412,6 +408,10 @@
     },
     {
       "date": "2026-12-17",
+      "equity": 50912.95
+    },
+    {
+      "date": "2026-12-18",
       "equity": 50912.95
     }
   ],
@@ -874,10 +874,10 @@
   "iv_quote_coverage": {
     "events": 317,
     "structures_attempted": 1585,
-    "structures_priced": 1189,
-    "priced_pct": 75.0,
+    "structures_priced": 1190,
+    "priced_pct": 75.1,
     "dropped_variants": {
-      "condor_0.7sd": 92,
+      "condor_0.7sd": 91,
       "condor_1.0sd": 112,
       "condor_1.3sd": 149,
       "fly": 30,
@@ -3721,8 +3721,8 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-17T12:43:38.323711",
-    "age_minutes": 24.9,
+    "last_seen": "2026-12-18T12:50:02.200941",
+    "age_minutes": 15.5,
     "stale": false,
     "threshold_minutes": 180,
     "note": "hourly loop is current"
