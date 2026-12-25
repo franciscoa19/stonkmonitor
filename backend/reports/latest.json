@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T13:00:51.386584+00:00",
+  "generated": "2026-12-25T13:08:54.930062+00:00",
   "account": {
     "equity": 50912.95,
     "cash": 50912.95,
@@ -54,10 +54,6 @@
     "note": "No single-leg entries \u2014 that engine is paused. The condor path is carrying it: 15 closed, 0 open."
   },
   "equity_curve": [
-    {
-      "date": "2026-09-24",
-      "equity": 50015.13
-    },
     {
       "date": "2026-09-25",
       "equity": 51000.93
@@ -412,6 +408,10 @@
     },
     {
       "date": "2026-12-24",
+      "equity": 50912.95
+    },
+    {
+      "date": "2026-12-25",
       "equity": 50912.95
     }
   ],
@@ -2969,12 +2969,12 @@
       ],
       "lead_cutoff_days": 2,
       "stale_capture": {
-        "n_events": 82,
-        "pct_exceeding_implied": 57.3,
-        "n_exceeding": 47,
-        "avg_implied_pct": 5.08,
-        "avg_realized_pct": 7.3,
-        "avg_edge_pct": -2.22,
+        "n_events": 83,
+        "pct_exceeding_implied": 57.8,
+        "n_exceeding": 48,
+        "avg_implied_pct": 5.1,
+        "avg_realized_pct": 7.29,
+        "avg_edge_pct": -2.19,
         "events": [
           {
             "ticker": "JBL",
@@ -3398,6 +3398,15 @@
             "edge_pct": -0.53,
             "exceeded": true,
             "lead_days": 7
+          },
+          {
+            "ticker": "CCL",
+            "earnings_date": "2026-12-18",
+            "implied_pct": 6.54,
+            "realized_pct": 6.75,
+            "edge_pct": -0.21,
+            "exceeded": true,
+            "lead_days": 4
           },
           {
             "ticker": "SNA",
@@ -3856,8 +3865,8 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-24T12:08:43.000940",
-    "age_minutes": 52.1,
+    "last_seen": "2026-12-25T12:19:08.161318",
+    "age_minutes": 49.8,
     "stale": false,
     "threshold_minutes": 180,
     "note": "hourly loop is current"
