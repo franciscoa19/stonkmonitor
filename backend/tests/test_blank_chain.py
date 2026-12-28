@@ -65,7 +65,7 @@ def yahoo(monkeypatch):
     chains = {"atm": [good(i) for i in range(len(EXPIRIES))]}
     monkeypatch.setattr(yfinance, "Ticker", lambda _t: FakeTicker(chains["atm"]))
     monkeypatch.setattr(scanner, "et_today", lambda *a: TODAY)
-    monkeypatch.setattr(scanner, "_next_earnings_info", lambda _s: ("2026-11-12", "post"))
+    monkeypatch.setattr(scanner, "_next_earnings_info", lambda _s: ("2026-11-12", "post", True))
     return chains
 
 

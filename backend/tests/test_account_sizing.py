@@ -156,7 +156,8 @@ async def test_unverified_account_blocks_new_condors_until_the_broker_answers(da
     monkeypatch.setattr(iv_executor, "is_pre_earnings_entry_window", lambda *a, **kw: True)
     monkeypatch.setattr(iv_executor, "build_iron_condor", lambda *a, **kw: plan)
     setup = NS(ticker="TEST", recommendation="SELL_PREMIUM",
-               next_earnings_date="2026-11-25", earnings_report_time="AMC")
+               next_earnings_date="2026-11-25", earnings_report_time="AMC",
+               earnings_date_announced=True)
 
     await session.maybe_execute_condor(setup)                      # broker cannot identify the account
     assert calls == [] and await database.get_active_condors() == []

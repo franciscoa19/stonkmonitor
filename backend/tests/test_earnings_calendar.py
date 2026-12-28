@@ -216,21 +216,22 @@ def yahoo(monkeypatch):
 
 
 @pytest.mark.parametrize("ticker_info,expected", [
-    (stock(stamp(8, 30)), "pre"),                     # UBER, PEP, UNH
-    (stock(stamp(16)), "post"),                       # PLTR, AMZN, ABNB, MSFT, CSCO
-    (stock(stamp(4)), "pre"), (stock(stamp(9, 29)), "pre"),
-    (stock(stamp(19, 59)), "post"),
-    (stock(stamp(0)), None),                          # midnight: no time given
-    (stock(stamp(3, 59)), None), (stock(stamp(9, 30)), None), (stock(stamp(12)), None),
-    (stock(stamp(15, 59)), None), (stock(stamp(20)), None),
-    (stock(stamp(16), estimate=True), None),          # an estimated date
-    (stock(stamp(16), estimate=None), None),          # not said either way
-    (stock(stamp(16), end=stamp(17)), None),          # a range, not a time
-    (stock(stamp(16, on=date(2026, 11, 13))), None),  # another day
-    (stock("16:00"), None), (stock(None), None),
+    (stock(stamp(8, 30)), ("2026-11-12", "pre")),     # UBER, PEP, UNH
+    (stock(stamp(16)), ("2026-11-12", "post")),       # PLTR, AMZN, ABNB, MSFT, CSCO
+    (stock(stamp(4)), ("2026-11-12", "pre")), (stock(stamp(9, 29)), ("2026-11-12", "pre")),
+    (stock(stamp(19, 59)), ("2026-11-12", "post")),
+    (stock(stamp(0)), ("2026-11-12", None)),          # midnight: no time given
+    (stock(stamp(3, 59)), ("2026-11-12", None)), (stock(stamp(9, 30)), ("2026-11-12", None)),
+    (stock(stamp(12)), ("2026-11-12", None)), (stock(stamp(15, 59)), ("2026-11-12", None)),
+    (stock(stamp(20)), ("2026-11-12", None)),
+    (stock(stamp(16, on=date(2026, 11, 13))), ("2026-11-13", "post")),
+    (stock(stamp(16), estimate=True), (None, None)),  # an estimated date
+    (stock(stamp(16), estimate=None), (None, None)),  # not said either way
+    (stock(stamp(16), end=stamp(17)), (None, None)),  # a range, not a time
+    (stock("16:00"), (None, None)), (stock(None), (None, None)),
 ])
 def test_only_a_confirmed_time_outside_the_session_counts(yahoo, ticker_info, expected):
-    assert scanner._announced_time(ticker_info, "2026-11-12") == expected
+    assert scanner._confirmed_yahoo_event(ticker_info) == expected
 
 
 class Refusing:
@@ -241,26 +242,35 @@ class Refusing:
         raise RuntimeError("Yahoo timed out")
 
 
-def test_a_failed_yahoo_read_means_unknown(yahoo):
-    assert scanner._announced_time(Refusing(), "2026-11-12") is None
+class Answering:
+    """Yahoo giving each of `answers` in turn; an exception is a failed read."""
+    ticker = "CSCO"
+
+    def __init__(self, *answers):
+        self.answers, self.asked = list(answers), 0
+
+    @property
+    def info(self):
+        self.asked += 1
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer.info
 
 
-def test_yahoo_is_asked_only_for_a_print_due_today_and_then_remembered(yahoo):
-    asked = []
+def test_a_failed_yahoo_read_means_unknown_and_is_asked_again(yahoo):
+    """Remembering a failure would keep a trade blocked past the next scan."""
+    flaky = Answering(RuntimeError("Yahoo timed out"), stock(stamp(16)))
+    assert scanner._confirmed_yahoo_event(flaky) == (None, None)
+    assert scanner._confirmed_yahoo_event(flaky) == ("2026-11-12", "post")
 
-    class Counting:
-        ticker = "CSCO"
 
-        @property
-        def info(self):
-            asked.append(1)
-            return stock(stamp(16)).info
-
-    assert scanner._announced_time(Counting(), "2026-11-13") is None
-    assert asked == []
-    assert scanner._announced_time(Counting(), "2026-11-12") == "post"
-    assert scanner._announced_time(Counting(), "2026-11-12") == "post"
-    assert asked == [1]
+@pytest.mark.parametrize("estimate,expected", [(False, ("2026-11-12", "post")), (True, (None, None))])
+def test_an_answer_from_yahoo_is_remembered(yahoo, estimate, expected):
+    once = Answering(stock(stamp(16), estimate=estimate))
+    assert scanner._confirmed_yahoo_event(once) == expected
+    assert scanner._confirmed_yahoo_event(once) == expected
+    assert once.asked == 1
 
 
 def test_yahoo_is_asked_again_after_an_hour_or_on_a_new_day(yahoo):
@@ -269,30 +279,106 @@ def test_yahoo_is_asked_again_after_an_hour_or_on_a_new_day(yahoo):
     morning = stock(stamp(8))                       # what Yahoo shows now
     scanner._RT_CACHE["CSCO"] = ("2026-11-12", ("2026-11-12", "post"),
                                  time.time() - scanner._RT_TTL - 1)
-    assert scanner._announced_time(morning, "2026-11-12") == "pre"
+    assert scanner._confirmed_yahoo_event(morning) == ("2026-11-12", "pre")
     scanner._RT_CACHE["CSCO"] = ("2026-11-11", ("2026-11-12", "post"), time.time())
-    assert scanner._announced_time(morning, "2026-11-12") == "pre"
+    assert scanner._confirmed_yahoo_event(morning) == ("2026-11-12", "pre")
 
 
-@pytest.mark.parametrize("nasdaq_timing,yahoo_time,expected", [
-    ("pre", 16, None), ("post", 8, None), (None, 16, "post"),
-    ("post", 16, "post"), ("post", 12, None), ("post", None, "post"),
+@pytest.mark.parametrize("nasdaq_timing,yahoo_time,expected,announced", [
+    ("pre", 16, None, False), ("post", 8, None, False), (None, 16, "post", True),
+    ("post", 16, "post", True), ("post", 12, None, True), ("post", None, "post", True),
+    (None, None, None, False),
 ])
-def test_fresh_nasdaq_timing_cannot_override_a_conflict(yahoo, monkeypatch,
-                                                         nasdaq_timing, yahoo_time, expected):
+def test_fresh_nasdaq_timing_cannot_override_a_conflict(yahoo, monkeypatch, nasdaq_timing,
+                                                         yahoo_time, expected, announced):
     monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
         "date": "2026-11-12", "timing": nasdaq_timing, "verified": True})
     ticker = stock(stamp(yahoo_time)) if yahoo_time is not None else Refusing()
-    assert scanner._next_earnings_info(ticker) == ("2026-11-12", expected)
+    assert scanner._next_earnings_info(ticker) == ("2026-11-12", expected, announced)
 
 
-def test_the_yahoo_date_fallback_gets_the_timing_too(yahoo, monkeypatch):
+def no_nasdaq(monkeypatch, own_date):
+    """Nasdaq lists nothing; Yahoo's own date, estimate or not, is `own_date`."""
     monkeypatch.setattr(cal, "get_earnings_record", lambda _t: None)
-    monkeypatch.setattr(scanner, "_fetch_next_earnings_date", lambda _s: "2026-11-12")
-    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post")
-    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post")  # date cached
-    monkeypatch.setattr(scanner, "_RT_CACHE", {})
-    assert scanner._next_earnings_info(stock(stamp(16), estimate=True)) == ("2026-11-12", None)
+    monkeypatch.setattr(scanner, "_fetch_next_earnings_date", lambda _s: own_date)
+
+
+def test_without_nasdaq_a_confirmed_yahoo_report_counts_as_announced(yahoo, monkeypatch):
+    no_nasdaq(monkeypatch, "2026-11-12")
+    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post", True)
+    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post", True)
+    tomorrow = stock(stamp(8, 30, on=date(2026, 11, 13)), ticker="JPM")
+    assert scanner._next_earnings_info(tomorrow) == ("2026-11-13", "pre", True)
+
+
+def test_without_nasdaq_a_yahoo_estimate_is_a_date_but_not_an_announced_one(yahoo, monkeypatch):
+    """From 2026-12-20 every watchlist name took this path: BLK's estimate for
+    2027-01-14 could have opened a trade."""
+    no_nasdaq(monkeypatch, "2026-11-13")
+    blk = stock(stamp(8, 30, on=date(2026, 11, 13)), estimate=True)
+    assert scanner._next_earnings_info(blk) == ("2026-11-13", None, False)
+    assert scanner._next_earnings_info(blk) == ("2026-11-13", None, False)   # date cached
+    scanner._RT_CACHE.clear()
+    assert scanner._next_earnings_info(Refusing()) == ("2026-11-13", None, False)
+
+
+def test_a_confirmed_report_replaces_an_estimate_remembered_for_days(yahoo, monkeypatch):
+    import time
+
+    no_nasdaq(monkeypatch, "2026-11-24")
+    scanner._ED_CACHE["CSCO"] = ("2026-11-24", time.time())
+    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post", True)
+
+
+def test_a_report_already_out_does_not_make_the_next_date_announced(yahoo, monkeypatch):
+    """The day after a print Yahoo still shows it as confirmed."""
+    yesterday = stock(stamp(16, on=date(2026, 11, 11)))
+    no_nasdaq(monkeypatch, "2027-02-10")
+    assert scanner._next_earnings_info(yesterday) == ("2027-02-10", None, False)
+    monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
+        "date": "2027-02-17", "timing": None, "verified": True})
+    assert scanner._next_earnings_info(yesterday) == ("2027-02-17", None, False)
+
+
+# ── A Nasdaq date without a report time is Nasdaq's guess ───────────────────
+@pytest.mark.parametrize("verified", [True, False])
+def test_a_confirmed_yahoo_date_replaces_a_nasdaq_guess(yahoo, monkeypatch, verified):
+    """UNH: Nasdaq listed 2027-01-26 with no time; it had announced 2027-01-15."""
+    monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
+        "date": "2026-11-24", "timing": None, "verified": verified})
+    unh = stock(stamp(8, 30, on=date(2026, 11, 13)))
+    assert scanner._next_earnings_info(unh) == ("2026-11-13", "pre", True)
+    scanner._RT_CACHE.clear()
+    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post", True)  # today
+    scanner._RT_CACHE.clear()
+    same = stock(stamp(16, on=date(2026, 11, 24)))
+    assert scanner._next_earnings_info(same) == ("2026-11-24", "post", True)
+
+
+def test_a_nasdaq_guess_nobody_confirms_is_kept_for_scanning_only(yahoo, monkeypatch):
+    monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
+        "date": "2026-11-13", "timing": None, "verified": True})
+    estimate = stock(stamp(16, on=date(2026, 11, 20)), estimate=True)
+    assert scanner._next_earnings_info(estimate) == ("2026-11-13", None, False)
+    scanner._RT_CACHE.clear()
+    assert scanner._next_earnings_info(Refusing()) == ("2026-11-13", None, False)
+
+
+def test_a_saved_nasdaq_guess_nobody_confirms_is_withheld(yahoo, monkeypatch):
+    """Kept from an earlier refresh, it is neither fresh nor announced."""
+    monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
+        "date": "2026-11-13", "timing": None, "verified": False})
+    assert scanner._next_earnings_info(stock(stamp(16), estimate=True)) == (None, None, False)
+    scanner._RT_CACHE.clear()
+    assert scanner._next_earnings_info(Refusing()) == (None, None, False)
+
+
+def test_a_fresh_nasdaq_date_with_a_time_is_announced_without_asking_yahoo(yahoo, monkeypatch):
+    monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
+        "date": "2026-11-13", "timing": "pre", "verified": True})
+    silent = Answering()
+    assert scanner._next_earnings_info(silent) == ("2026-11-13", "pre", True)
+    assert silent.asked == 0
 
 
 @pytest.mark.parametrize("hour,allowed", [(8, False), (None, False), (16, True)])
@@ -308,8 +394,9 @@ def test_retained_post_must_be_corroborated_after_restart(nasdaq, yahoo, monkeyp
                  "seen": nasdaq.now - 2 * DAY, "verified": True}}}))
     restart()
     ticker = stock(stamp(hour)) if hour is not None else Refusing()
-    d, timing = scanner._next_earnings_info(ticker)
+    d, timing, announced = scanner._next_earnings_info(ticker)
     assert d == session_day
+    assert announced is allowed
     assert not cal.get_earnings_record("CSCO")["verified"]
     assert len(nasdaq.calls) == 3
     now = datetime(2026, 11, 12, 10, 30, tzinfo=ET)
@@ -360,9 +447,8 @@ def test_a_refresh_late_last_night_does_not_verify_today(nasdaq, print_day, yaho
     calls = len(nasdaq.calls)
     assert not verified()
     assert len(nasdaq.calls) == calls
-    assert scanner._next_earnings_info(Refusing()) == ("2026-11-12", None)
-    scanner._RT_CACHE.clear()
-    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post")
+    assert scanner._next_earnings_info(Refusing()) == ("2026-11-12", None, False)
+    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post", True)
 
 
 def test_a_row_restored_from_disk_is_not_verified_even_from_this_morning(nasdaq, print_day, yahoo):
@@ -374,9 +460,8 @@ def test_a_row_restored_from_disk_is_not_verified_even_from_this_morning(nasdaq,
     calls = len(nasdaq.calls)
     assert not verified()
     assert len(nasdaq.calls) == calls       # loaded from disk, not asked again
-    assert scanner._next_earnings_info(Refusing()) == ("2026-11-12", None)
-    scanner._RT_CACHE.clear()
-    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post")
+    assert scanner._next_earnings_info(Refusing()) == ("2026-11-12", None, False)
+    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post", True)
 
 
 def test_rows_kept_from_an_unanswered_day_are_not_verified(nasdaq, print_day):
@@ -394,24 +479,23 @@ def test_a_verified_row_today_yields_to_a_confirmed_yahoo_date_elsewhere(yahoo, 
     monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
         "date": "2026-11-12", "timing": "post", "verified": True})
     tomorrow = date(2026, 11, 13)
-    assert scanner._next_earnings_info(stock(stamp(16, on=tomorrow))) == ("2026-11-12", None)
+    assert scanner._next_earnings_info(stock(stamp(16, on=tomorrow))) == ("2026-11-12", None, False)
 
 
 def test_a_retained_future_date_needs_a_confirmed_yahoo_date(yahoo, monkeypatch):
     monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
         "date": "2026-11-13", "timing": "post", "verified": False})
     tomorrow = date(2026, 11, 13)
-    assert scanner._next_earnings_info(stock(stamp(16, on=tomorrow), estimate=True)) == (None, None)
+    assert scanner._next_earnings_info(stock(stamp(16, on=tomorrow), estimate=True)) == (None, None, False)
     scanner._RT_CACHE.clear()
-    assert scanner._next_earnings_info(Refusing()) == (None, None)
-    scanner._RT_CACHE.clear()
-    assert scanner._next_earnings_info(stock(stamp(16, on=tomorrow))) == ("2026-11-13", "post")
+    assert scanner._next_earnings_info(Refusing()) == (None, None, False)
+    assert scanner._next_earnings_info(stock(stamp(16, on=tomorrow))) == ("2026-11-13", "post", True)
 
 
 def test_a_retained_future_date_cannot_hide_a_report_today(yahoo, monkeypatch):
     monkeypatch.setattr(cal, "get_earnings_record", lambda _: {
         "date": "2026-11-13", "timing": "post", "verified": False})
-    assert scanner._next_earnings_info(stock(stamp(8))) == (None, None)
+    assert scanner._next_earnings_info(stock(stamp(8))) == (None, None, False)
 
 
 def test_past_yahoo_date_cache_is_refreshed(yahoo, monkeypatch):
@@ -420,7 +504,7 @@ def test_past_yahoo_date_cache_is_refreshed(yahoo, monkeypatch):
     scanner._ED_CACHE["CSCO"] = ("2026-11-11", time.time())
     monkeypatch.setattr(cal, "get_earnings_record", lambda _: None)
     monkeypatch.setattr(scanner, "_fetch_next_earnings_date", lambda _: "2026-11-12")
-    assert scanner._next_earnings_info(stock(stamp(16))) == ("2026-11-12", "post")
+    assert scanner._next_earnings_info(stock(stamp(16), estimate=True)) == ("2026-11-12", None, False)
 
 
 def test_measurement_fallback_only_fills_unanswered_days(nasdaq, monkeypatch):

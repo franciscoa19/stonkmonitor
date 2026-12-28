@@ -163,7 +163,8 @@ async def test_a_ticker_tried_today_is_not_sent_again(database, desk, monkeypatc
     monkeypatch.setattr(main, "_open_condor", open_condor)
     for ticker in ("TRIED", "FRESH"):
         await main.maybe_execute_condor(NS(ticker=ticker, recommendation="SELL_PREMIUM",
-                                           next_earnings_date="2026-11-30", earnings_report_time="amc"))
+                                           next_earnings_date="2026-11-30", earnings_report_time="amc",
+                                           earnings_date_announced=True))
     assert opened == ["FRESH"]
 
 
@@ -179,5 +180,6 @@ async def test_a_borderline_setup_is_not_traded_when_consider_is_off(database, d
     monkeypatch.setattr(main, "_open_condor", open_condor)
     for ticker, rec in (("LRCX", "CONSIDER"), ("NFLX", "SELL_PREMIUM")):
         await main.maybe_execute_condor(NS(ticker=ticker, recommendation=rec,
-                                           next_earnings_date="2026-11-30", earnings_report_time="amc"))
+                                           next_earnings_date="2026-11-30", earnings_report_time="amc",
+                                           earnings_date_announced=True))
     assert opened == ["NFLX"]

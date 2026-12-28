@@ -149,7 +149,8 @@ async def test_failed_condor_entry_save_does_not_submit(database, session, monke
     await readonly(database)
     with pytest.raises(DatabaseError):
         await session.maybe_execute_condor(NS(ticker="TEST", recommendation="SELL_PREMIUM",
-            next_earnings_date="2026-11-25", earnings_report_time="AMC"))
+            next_earnings_date="2026-11-25", earnings_report_time="AMC",
+            earnings_date_announced=True))
     assert calls == [] and await database.get_active_condors() == []
 
 

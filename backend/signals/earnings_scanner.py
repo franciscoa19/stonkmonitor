@@ -122,9 +122,12 @@ class EarningsSetup:
     ts_inverted:     bool        # ts_slope <= -0.00406
 
     next_earnings_date: Optional[str] = None   # YYYY-MM-DD
-    # Nasdaq calendar timing when available: "pre" (before market) or "post"
-    # (after close). yfinance fallback has no reliable timing, so it is None.
+    # "pre" (before market) or "post" (after close), from Nasdaq's calendar or a
+    # confirmed Yahoo time; None when neither says.
     earnings_report_time: Optional[str] = None
+    # The company has given this date (Yahoo confirms it, or Nasdaq lists a report
+    # time). An estimate is good enough to scan and log, never to open a trade.
+    earnings_date_announced: bool = False
 
     @property
     def passes(self) -> int:
@@ -162,6 +165,7 @@ class EarningsSetup:
             "score":         self.score,
             "next_earnings_date": self.next_earnings_date,
             "earnings_report_time": self.earnings_report_time,
+            "earnings_date_announced": self.earnings_date_announced,
         }
 
 
@@ -179,7 +183,11 @@ _RT_TTL = 3600
 
 
 def _confirmed_yahoo_event(stock) -> tuple[Optional[str], Optional[str]]:
-    """A confirmed single Yahoo timestamp, split into Eastern date and timing."""
+    """A confirmed single Yahoo timestamp, split into Eastern date and timing.
+
+    Remembered for an hour. A read that failed is not: it says nothing about the
+    date, and remembering it would keep a trade blocked past the next scan.
+    """
     import time as _t
     today = et_today().isoformat()
     sym = getattr(stock, "ticker", None) or ""
@@ -202,17 +210,10 @@ def _confirmed_yahoo_event(stock) -> tuple[Optional[str], Optional[str]]:
                 timing = "post"
             value = (at.date().isoformat(), timing)
     except Exception:
-        pass
+        return None, None
     if sym:
         _RT_CACHE[sym] = (today, value, now)
     return value
-
-
-def _announced_time(stock, edate: Optional[str]) -> Optional[str]:
-    if edate != et_today().isoformat():
-        return None
-    reported_date, timing = _confirmed_yahoo_event(stock)
-    return timing if reported_date == edate else None
 
 
 def _fetch_next_earnings_date(stock) -> Optional[str]:
@@ -305,40 +306,54 @@ def is_near_earnings(setup, max_days_to_earnings: int,
         max_days_to_earnings, now=now)
 
 
-def _next_earnings_info(stock) -> tuple[Optional[str], Optional[str]]:
-    """Nearest future earnings `(date, report_time)`.
+def _next_earnings_info(stock) -> tuple[Optional[str], Optional[str], bool]:
+    """Nearest future earnings `(date, report_time, announced)`.
 
     Two independent sources for resilience:
       1. Nasdaq calendar (date-keyed, shared cache — no per-ticker rate limit),
-      2. yfinance per-ticker (cached 5d + one retry) as fallback.
+      2. Yahoo: the time it shows for a confirmed report, else its own date
+         (cached 5d + one retry), which may be an estimate.
 
-    Retained Nasdaq rows need a matching confirmed Yahoo date. A conflicting
-    source or missing confirmation of retained same-day timing cannot open a
-    condor; for conflicting future dates, withhold the date as well.
+    `announced` is what allows a trade: Yahoo confirms the date, or a verified
+    Nasdaq row carries a report time. Nasdaq fills days it has no announcement
+    for with a guess, marked only by the missing time — 10 of 15 such dates
+    differed from the confirmed one in its list of 2026-12-17 — so a confirmed
+    Yahoo date replaces a future one.
+
+    A Nasdaq row with a time is not overruled that way. Retained rows need a
+    matching confirmed Yahoo date. A conflicting source or missing confirmation
+    of retained same-day timing cannot open a condor; for conflicting future
+    dates, withhold the date as well.
     """
     sym = getattr(stock, "ticker", None) or ""
 
     from feeds.earnings_calendar import get_earnings_record
     today = et_today().isoformat()
     record = get_earnings_record(sym)
+    if record and record["verified"] and record["timing"] and record["date"] > today:
+        return record["date"], record["timing"], True
+
+    yahoo_date, yahoo_timing = _confirmed_yahoo_event(stock)
     if record:
-        d, timing = record["date"], record["timing"]
-        verified = record["verified"]
-        if verified and d > today:
-            return d, timing
-        yahoo_date, yahoo_timing = _confirmed_yahoo_event(stock)
+        d, timing, verified = record["date"], record["timing"], record["verified"]
+        if d > today and timing is None:
+            if yahoo_date is not None and yahoo_date >= today:
+                return yahoo_date, yahoo_timing, True
+            return (d, None, False) if verified else (None, None, False)
         conflict = (yahoo_date is not None and yahoo_date != d
                     or timing is not None and yahoo_timing is not None and timing != yahoo_timing)
         if conflict or (not verified and yahoo_date != d):
-            return (d, None) if d == today else (None, None)
-        if d == today:
-            if yahoo_date == d:
-                # An exact but unclassified Yahoo time is not corroboration.
-                return d, yahoo_timing
-            return d, timing if verified else None
-        return d, yahoo_timing or timing
+            return (d, None, False) if d == today else (None, None, False)
+        if yahoo_date == d:
+            # On the day, an exact but unclassified Yahoo time is not corroboration.
+            return d, (yahoo_timing if d == today else yahoo_timing or timing), True
+        # Verified, due today, and Yahoo does not confirm any date.
+        return d, timing, timing is not None
 
-    # Fallback: per-ticker yfinance, cached + retried.
+    if yahoo_date is not None and yahoo_date >= today:
+        return yahoo_date, yahoo_timing, True
+
+    # No announced date anywhere: Yahoo's own, cached + retried, for scanning only.
     import time as _t
     now = _t.time()
     hit = _ED_CACHE.get(sym)
@@ -346,11 +361,11 @@ def _next_earnings_info(stock) -> tuple[Optional[str], Optional[str]]:
         val, ts = hit
         ttl = _ED_TTL_HIT if val else _ED_TTL_MISS
         if 0 <= now - ts < ttl and (val is None or val >= today):
-            return val, _announced_time(stock, val)
+            return val, None, False
     val = _fetch_next_earnings_date(stock)
     if sym:
         _ED_CACHE[sym] = (val, now)
-    return val, _announced_time(stock, val)
+    return val, None, False
 
 
 def _next_earnings_date(stock) -> Optional[str]:
@@ -519,7 +534,7 @@ def _compute_sync(ticker: str) -> Optional[EarningsSetup]:
         else None
     )
 
-    earnings_date, earnings_report_time = _next_earnings_info(stock)
+    earnings_date, earnings_report_time, announced = _next_earnings_info(stock)
     return EarningsSetup(
         ticker       = ticker,
         price        = underlying,
@@ -534,4 +549,5 @@ def _compute_sync(ticker: str) -> Optional[EarningsSetup]:
         ts_inverted  = ts_slope  <= MAX_TS_SLOPE,
         next_earnings_date = earnings_date,
         earnings_report_time = earnings_report_time,
+        earnings_date_announced = announced,
     )

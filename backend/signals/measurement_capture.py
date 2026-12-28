@@ -7,7 +7,7 @@ from pathlib import Path
 
 SETUP_FIELDS = ("ticker", "price", "avg_volume", "iv30", "rv30", "iv30_rv30", "ts_slope",
                 "expected_move", "vol_ok", "iv_expensive", "ts_inverted", "next_earnings_date",
-                "earnings_report_time", "recommendation")
+                "earnings_report_time", "earnings_date_announced", "recommendation")
 CONFIG_FIELDS = ("alpaca_options_feed", "iv_exec_min_dte", "iv_exec_max_dte", "iv_exec_short_move_mult",
                  "iv_exec_wing_width_pct", "iv_conservative_fills", "iv_fee_per_contract",
                  "iv_setup_max_days_to_earnings", "iv_exec_entry_days_before",

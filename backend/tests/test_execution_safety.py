@@ -394,7 +394,8 @@ async def test_condor_entry_waits_for_regular_hours(database, session, monkeypat
     monkeypatch.setattr(iv_executor, "is_pre_earnings_entry_window", lambda *a, **kw: True)
     monkeypatch.setattr(iv_executor, "build_iron_condor", lambda *a, **kw: planned.append(a) or plan)
     setup = NS(ticker="TEST", recommendation="SELL_PREMIUM",
-               next_earnings_date="2026-11-25", earnings_report_time="AMC")
+               next_earnings_date="2026-11-25", earnings_report_time="AMC",
+               earnings_date_announced=True)
 
     monkeypatch.setattr(session, "is_rth_now", lambda: False)
     await session.maybe_execute_condor(setup)

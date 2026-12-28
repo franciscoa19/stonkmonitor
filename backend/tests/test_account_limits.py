@@ -237,7 +237,7 @@ PLAN = {"ok": True, "expiry": "2026-11-27", "legs_json": "[]", "legs": [],
         "qty": 5, "credit": 1, "max_loss": 400, "limit_price": -1, "risk_usd": 2000,
         "collateral_usd": 2500}
 SETUP = NS(ticker="NEW", recommendation="SELL_PREMIUM", next_earnings_date="2026-11-25",
-           earnings_report_time="AMC")
+           earnings_report_time="AMC", earnings_date_announced=True)
 
 
 def entry(session, database, monkeypatch, *, account=None, plan=None, positions=(), **overrides):

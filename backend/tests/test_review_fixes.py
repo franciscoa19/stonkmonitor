@@ -199,7 +199,8 @@ async def test_iv_entry_requires_verified_equity(database, session, monkeypatch,
     monkeypatch.setattr(iv_executor, "is_pre_earnings_entry_window", lambda *a, **kw: True)
     monkeypatch.setattr(iv_executor, "build_iron_condor", lambda *a: planned.append(a))
     await session.maybe_execute_condor(NS(ticker="TEST", recommendation="SELL_PREMIUM",
-        next_earnings_date="2026-11-25", earnings_report_time="post"))
+        next_earnings_date="2026-11-25", earnings_report_time="post",
+        earnings_date_announced=True))
     assert planned == [] and await database.get_active_condors() == []
 
 
@@ -213,7 +214,8 @@ async def test_unknown_holdings_block_new_iv_entries(database, session, monkeypa
     monkeypatch.setattr(iv_executor, "is_pre_earnings_entry_window", lambda *a, **kw: True)
     monkeypatch.setattr(iv_executor, "build_iron_condor", lambda *a: planned.append(a))
     await session.maybe_execute_condor(NS(ticker="NEW", recommendation="SELL_PREMIUM",
-        next_earnings_date="2026-11-25", earnings_report_time="post"))
+        next_earnings_date="2026-11-25", earnings_report_time="post",
+        earnings_date_announced=True))
     assert planned == []
 
 

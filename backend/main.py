@@ -1096,6 +1096,12 @@ async def maybe_execute_condor(setup):
             logger.debug(f"IV-exec skip {_tk}: earnings in {_days}d, outside the "
                          f"{s.iv_exec_entry_days_before}d entry window")
         return
+    # Both calendars also list dates the company has not given. On a guessed date
+    # the condor can expire before the print, or be opened after it.
+    if getattr(setup, "earnings_date_announced", False) is not True:
+        logger.info(f"IV-exec skip {getattr(setup, 'ticker', '?')}: earnings date "
+                    f"{setup.next_earnings_date} is not confirmed as announced")
+        return
 
     ticker = setup.ticker
     if await db.has_open_condor(ticker):

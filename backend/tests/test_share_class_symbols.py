@@ -125,7 +125,7 @@ def test_the_scan_asks_yahoo_for_the_dashed_name_and_keeps_the_bots(monkeypatch)
 
     monkeypatch.setattr(yfinance, "Ticker", ticker)
     monkeypatch.setattr(scanner, "et_today", lambda *a: TODAY)
-    monkeypatch.setattr(scanner, "_next_earnings_info", lambda _s: ("2026-11-12", "post"))
+    monkeypatch.setattr(scanner, "_next_earnings_info", lambda _s: ("2026-11-12", "post", True))
     for given in ("HEI.A", "hei-a"):
         setup = scanner._compute_sync(symbols.canonical(given))
         assert setup.ticker == "HEI.A"
@@ -152,7 +152,7 @@ def test_a_yahoo_object_finds_its_nasdaq_row(nasdaq, monkeypatch):
     stock = NS(ticker="HEI-A", info={"earningsTimestampStart": at, "earningsTimestampEnd": at,
                                      "isEarningsDateEstimate": False})
     assert cal.get_earnings_record("HEI-A")["date"] == day(3)
-    assert scanner._next_earnings_info(stock) == (day(3), "post")
+    assert scanner._next_earnings_info(stock) == (day(3), "post", True)
 
 
 # ── the research calendar ──────────────────────────────────────────────────

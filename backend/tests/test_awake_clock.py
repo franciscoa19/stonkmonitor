@@ -226,7 +226,8 @@ def entry(database, session, monkeypatch):
         monkeypatch.setattr(session, "awake_clock", clock)
         monkeypatch.setattr(session, "settings", settings(iv_exec_enabled=True, **overrides))
         await session.maybe_execute_condor(NS(ticker="TEST", recommendation="SELL_PREMIUM",
-                                              next_earnings_date="2026-11-30", earnings_report_time="amc"))
+                                              next_earnings_date="2026-11-30", earnings_report_time="amc",
+                                              earnings_date_announced=True))
         return list(opened)
     return attempt
 
