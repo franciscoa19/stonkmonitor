@@ -14,6 +14,7 @@ import asyncio
 import logging
 import math
 import aiosqlite
+import symbols
 from datetime import datetime, timezone, date, timedelta
 from market_time import et_today
 from pathlib import Path
@@ -679,6 +680,7 @@ class Database:
         self._conn.row_factory = aiosqlite.Row
         await self._conn.executescript(SCHEMA)
         await self._migrate()
+        await self._normalize_watchlist()
         await self._repair_open_variant_resolution_dates()
         await self._backfill_collapsed_variants()
         await self._backfill_variant_lead_days()
@@ -718,6 +720,43 @@ class Database:
                             cur.rowcount)
         except Exception as e:
             logger.error(f"Variant pricing-model migration failed: {e}")
+
+    async def _normalize_watchlist(self):
+        """Merge legacy share-class spellings, keeping the earliest added_at.
+
+        Run before the watchlist is restored into memory. A savepoint keeps
+        replacement atomic even inside the other startup migrations. A failure
+        leaves the old spellings, which still scan: like the other migrations
+        it is logged, never a reason not to start and manage open positions.
+        """
+        try:
+            await self._replace_watchlist_aliases()
+        except Exception as e:
+            logger.error(f"Watchlist spelling migration failed, left as it was: {e}")
+
+    async def _replace_watchlist_aliases(self):
+        async with self._write_lock:
+            await self._conn.execute("SAVEPOINT normalize_watchlist")
+            try:
+                async with self._conn.execute(
+                    "SELECT ticker, added_at FROM watchlist ORDER BY added_at, ticker"
+                ) as cur:
+                    rows = await cur.fetchall()
+                normalized = {}
+                for row in rows:
+                    normalized.setdefault(symbols.canonical(row["ticker"]), row["added_at"])
+                if (len(normalized) != len(rows)
+                        or any(row["ticker"] != symbols.canonical(row["ticker"]) for row in rows)):
+                    await self._conn.execute("DELETE FROM watchlist")
+                    await self._conn.executemany(
+                        "INSERT INTO watchlist (ticker, added_at) VALUES (?, ?)",
+                        list(normalized.items()),
+                    )
+                await self._conn.execute("RELEASE SAVEPOINT normalize_watchlist")
+            except BaseException:
+                await self._conn.execute("ROLLBACK TO SAVEPOINT normalize_watchlist")
+                await self._conn.execute("RELEASE SAVEPOINT normalize_watchlist")
+                raise
 
     async def _backfill_collapsed_variants(self):
         """Tag pre-existing rows whose strikes duplicate an earlier shape.
@@ -884,17 +923,19 @@ class Database:
 
     # ── Watchlist (persisted across restarts) ────────────────────────────
     async def get_watchlist(self) -> list[str]:
-        rows = await self._query("SELECT ticker FROM watchlist ORDER BY added_at")
+        rows = await self._query("SELECT ticker FROM watchlist ORDER BY added_at, ticker", strict=True)
         return [r["ticker"] for r in rows]
 
     async def add_watchlist(self, ticker: str) -> None:
         await self._exec(
             "INSERT OR IGNORE INTO watchlist (ticker, added_at) VALUES (?, ?)",
-            (ticker.upper(), datetime.utcnow().isoformat()),
+            (symbols.canonical(ticker), datetime.utcnow().isoformat()),
+            strict=True,
         )
 
     async def remove_watchlist(self, ticker: str) -> None:
-        await self._exec("DELETE FROM watchlist WHERE ticker = ?", (ticker.upper(),))
+        await self._exec("DELETE FROM watchlist WHERE ticker = ?",
+                         (symbols.canonical(ticker),), strict=True)
 
     # ── Market-wide event days (tagged, never deleted) ───────────────────
     async def get_market_events(self) -> list[dict]:

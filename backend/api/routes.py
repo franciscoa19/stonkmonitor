@@ -597,9 +597,9 @@ async def add_to_watchlist(req: WatchlistRequest):
     from main import db
     import symbols
     ticker = symbols.canonical(req.ticker)
+    await db.add_watchlist(ticker)   # persist before updating the scanners
     if ticker not in _watchlist:
         _watchlist.append(ticker)
-    await db.add_watchlist(ticker)   # persist across restarts
     return {"tickers": _watchlist}
 
 
@@ -608,7 +608,7 @@ async def remove_from_watchlist(ticker: str):
     from main import db
     import symbols
     t = symbols.canonical(ticker)
+    await db.remove_watchlist(t)
     if t in _watchlist:
         _watchlist.remove(t)
-    await db.remove_watchlist(t)
     return {"tickers": _watchlist}

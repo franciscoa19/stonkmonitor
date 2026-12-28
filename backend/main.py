@@ -269,7 +269,8 @@ async def _maybe_auto_watchlist(flow: dict):
     threshold = settings.watchlist_auto_add_min_mktcap
     if not threshold:
         return
-    ticker = (flow.get("ticker") or flow.get("underlying_symbol") or "").upper()
+    import symbols
+    ticker = symbols.canonical(flow.get("ticker") or flow.get("underlying_symbol"))
     if not ticker:
         return
     try:
@@ -281,8 +282,13 @@ async def _maybe_auto_watchlist(flow: dict):
     from api.routes import _watchlist
     if ticker in _watchlist:
         return
-    _watchlist.append(ticker)
-    await db.add_watchlist(ticker)
+    try:
+        await db.add_watchlist(ticker)
+    except Exception as e:                  # the event itself must still be scored
+        logger.error(f"Watchlist auto-add {ticker} not saved: {e}")
+        return
+    if ticker not in _watchlist:
+        _watchlist.append(ticker)
     logger.info(f"Watchlist auto-add: {ticker} (mktcap ${mktcap/1e9:.0f}B ≥ "
                 f"${threshold/1e9:.0f}B threshold)")
 
@@ -2596,6 +2602,33 @@ async def report_scheduler_loop():
         await asyncio.sleep(600)  # re-check every 10 min
 
 
+async def _restore_watchlist():
+    """Fill the in-memory watchlist the scanners read, once at startup."""
+    from api.routes import _watchlist
+    try:
+        saved = await db.get_watchlist()
+        _watchlist[:] = saved
+        if saved:
+            logger.info(f"Watchlist restored: {len(saved)} names")
+    except Exception as e:
+        logger.error(f"Watchlist restore failed: {e}")
+
+    # Ensure the curated earnings universe is on the watchlist (declarative source
+    # of truth for the IV/RV scanner — edit signals/earnings_universe.py + restart).
+    # In memory first: a database that cannot be read or written must not leave
+    # the scanners with nothing to scan.
+    try:
+        from signals.earnings_universe import tickers as _universe_tickers
+        missing = [t for t in _universe_tickers() if t not in _watchlist]
+        _watchlist.extend(missing)
+        for t in missing:
+            await db.add_watchlist(t)
+        if missing:
+            logger.info(f"Watchlist: seeded {len(missing)} from earnings universe ({len(_watchlist)} total)")
+    except Exception as e:
+        logger.error(f"Earnings-universe seed failed: {e}")
+
+
 # ------------------------------------------------------------------ #
 #  App Lifecycle                                                       #
 # ------------------------------------------------------------------ #
@@ -2627,31 +2660,7 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Startup pending-trade sweep failed: {e}")
 
-    # Restore the persisted watchlist into the in-memory list the scanners read.
-    try:
-        from api.routes import _watchlist
-        saved = await db.get_watchlist()
-        _watchlist[:] = saved
-        if saved:
-            logger.info(f"Watchlist restored: {len(saved)} names")
-    except Exception as e:
-        logger.error(f"Watchlist restore failed: {e}")
-
-    # Ensure the curated earnings universe is on the watchlist (declarative source
-    # of truth for the IV/RV scanner — edit signals/earnings_universe.py + restart).
-    try:
-        from signals.earnings_universe import tickers as _universe_tickers
-        existing = set(_watchlist)
-        added = 0
-        for t in _universe_tickers():
-            if t not in existing:
-                await db.add_watchlist(t)
-                _watchlist.append(t)
-                added += 1
-        if added:
-            logger.info(f"Watchlist: seeded {added} from earnings universe ({len(_watchlist)} total)")
-    except Exception as e:
-        logger.error(f"Earnings-universe seed failed: {e}")
+    await _restore_watchlist()
 
     logger.info("=" * 60)
     logger.info("  StonkMonitor starting up")
