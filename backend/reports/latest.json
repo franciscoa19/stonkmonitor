@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31T13:01:48.139676+00:00",
+  "generated": "2027-01-01T13:01:51.244632+00:00",
   "account": {
     "equity": 50912.95,
     "cash": 50912.95,
@@ -54,10 +54,6 @@
     "note": "No single-leg entries \u2014 that engine is paused. The condor path is carrying it: 15 closed, 0 open."
   },
   "equity_curve": [
-    {
-      "date": "2026-10-01",
-      "equity": 51418.75
-    },
     {
       "date": "2026-10-02",
       "equity": 52157.59
@@ -412,6 +408,10 @@
     },
     {
       "date": "2026-12-31",
+      "equity": 50912.95
+    },
+    {
+      "date": "2027-01-01",
       "equity": 50912.95
     }
   ],
@@ -3865,7 +3865,7 @@
     }
   },
   "heartbeat": {
-    "last_seen": "2026-12-31T12:11:35.614228",
+    "last_seen": "2027-01-01T12:11:42.462748",
     "age_minutes": 50.2,
     "stale": false,
     "threshold_minutes": 180,
